@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "firebase": "^12.14.0",
+    "firebase-admin": "^13.10.0"
+  },
+  "scripts": {
+    "maintenance:on": "node scripts/toggle-maintenance.js on",
+    "maintenance:off": "node scripts/toggle-maintenance.js off",
+    "status": "node scripts/toggle-maintenance.js status"
+  }
+}

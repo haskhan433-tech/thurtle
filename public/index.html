@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <title>Real Madrid — Smart Inventory Management</title>
+  <meta name="description" content="Real Madrid: Premium real-time inventory, dispatch tracking, and visual buckle matching for belt &amp; buckle businesses.">
+  <meta name="theme-color" content="#f5f3ef">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="//firestore.googleapis.com">
+  <link rel="preload" as="image" href="icon.png" fetchpriority="high">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=9.4">
+  <link rel="stylesheet" href="css/ai-radar.css?v=9.4">
+  <link rel="stylesheet" href="css/buckle-system.css?v=9.4">
+</head>
+<body>
+<a href="#pages-container" class="skip-link">Skip to main content</a>
+<!-- SPLASH -->
+<div id="splash-screen"><img src="icon.png" alt="Real Madrid" width="88" height="88" decoding="async"><h1>Real Madrid</h1><p>Smart Inventory Management</p><div class="splash-loader"></div><div class="thurtle-watermark">Made by <strong>THURTLE</strong></div></div>
+
+<!-- AUTH -->
+<div id="auth-section" style="display:none">
+  <div class="auth-box">
+    <div class="logo"><img src="icon.png" alt="Real Madrid" width="64" height="64" decoding="async"><h2>Real Madrid</h2><p>Sign in to manage your inventory</p></div>
+    <form id="login-form">
+      <div class="form-group"><label for="login-userid">User ID</label><input type="text" id="login-userid" placeholder="Enter your User ID" required autocomplete="username" autocapitalize="none" autocorrect="off"></div>
+      <div class="form-group"><label for="login-password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+          <button type="button" class="password-toggle-btn" onclick="togglePassword('login-password',this)" aria-label="Show password" aria-pressed="false"><span class="material-icons-round" style="font-size:20px">visibility</span></button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-gold">Sign In</button>
+    </form>
+    <p style="text-align:center;color:var(--text-muted);font-size:.8rem;margin-top:16px">Contact your admin to get login credentials</p>
+    <div class="thurtle-auth-credit"><span>Powered by</span> <strong>THURTLE</strong><small>Build. Automate. Scale.</small></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-section" style="display:none">
+  <div id="sidebar-overlay" onclick="closeSidebar()"></div>
+  <aside id="sidebar">
+    <div class="sidebar-brand"><img src="icon.png" alt="" width="36" height="36" decoding="async"><h2>Real Madrid</h2></div>
+    <div class="nav-links">
+      <a class="nav-item active" data-page="dashboard"><span class="material-icons-round">dashboard</span>Dashboard</a>
+      <a class="nav-item" data-page="ai-predictions" style="position:relative;cursor:pointer;">
+        <span class="material-icons-round" style="color:#059669;">psychology</span>
+        <span>AI Reorder Radar</span>
+        <span style="background:#10b981;color:#fff;font-size:9px;padding:2px 6px;border-radius:10px;font-weight:800;margin-left:auto;">AI LIVE</span>
+      </a>
+      <a class="nav-item" data-page="dead-stock"><span class="material-icons-round" style="color:#d97706;">hourglass_empty</span>Dead Stock &amp; Proof</a>
+      <a class="nav-item" data-page="articles"><span class="material-icons-round">style</span>Articles</a>
+      <a class="nav-item" data-page="inventory"><span class="material-icons-round">inventory_2</span>Stock Update</a>
+      <a class="nav-item" data-page="new-sale"><span class="material-icons-round">local_shipping</span>New Dispatch</a>
+      <a class="nav-item" data-page="history"><span class="material-icons-round">receipt_long</span>Dispatch History</a>
+      <a class="nav-item" data-page="stock-log"><span class="material-icons-round">assignment</span>Stock Log</a>
+      <a class="nav-item" data-page="reports"><span class="material-icons-round">send</span>WhatsApp Reports</a>
+      <a class="nav-item" data-page="analytics"><span class="material-icons-round">insights</span>Analytics</a>
+      <a class="nav-item" data-page="returns"><span class="material-icons-round">assignment_return</span>Returns</a>
+      <a class="nav-item" data-page="users" id="nav-users" style="display:none"><span class="material-icons-round">admin_panel_settings</span>User Management</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-badge"><div class="user-avatar" id="user-avatar">U</div><span class="uname" id="user-name">User</span></div>
+      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:8px" onclick="Auth.logout()"><span class="material-icons-round" style="font-size:16px">logout</span>Sign Out</button>
+      <div class="thurtle-sidebar-badge"><span>Powered by</span> <strong>THURTLE</strong></div>
+    </div>
+  </aside>
+
+  <div id="main-content">
+    <header id="app-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle navigation menu"><span class="material-icons-round">menu</span></button>
+        <span class="page-name" id="page-name">Dashboard</span>
+      </div>
+      <div class="header-actions" id="header-actions">
+        <div style="position:relative">
+          <button class="header-profile-btn" id="header-profile-btn" onclick="toggleProfileDropdown(event)" aria-label="Account menu">
+            <span id="header-avatar-letter">U</span>
+          </button>
+          <div class="header-user-dropdown" id="header-user-dropdown">
+            <div class="dropdown-header">
+              <div class="dropdown-avatar" id="dropdown-avatar-letter">U</div>
+              <div class="dropdown-info">
+                <div class="dropdown-name" id="dropdown-user-name">User</div>
+                <div class="dropdown-role" id="dropdown-user-role">Staff</div>
+              </div>
+            </div>
+            <button class="dropdown-item" onclick="navigate('stock-log');closeProfileDropdown()"><span class="material-icons-round">assignment</span>Stock Log</button>
+            <button class="dropdown-item" onclick="navigate('reports');closeProfileDropdown()"><span class="material-icons-round">send</span>WhatsApp Reports</button>
+            <button class="dropdown-item" id="dropdown-users-link" style="display:none" onclick="navigate('users');closeProfileDropdown()"><span class="material-icons-round">admin_panel_settings</span>User Management</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item danger" onclick="Auth.logout();closeProfileDropdown()"><span class="material-icons-round">logout</span>Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="pages-container">
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+                <!-- AI REORDER RADAR DASHBOARD BANNER -->
+        <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);border:1px solid rgba(16,185,129,0.3);box-shadow:0 4px 14px rgba(16,185,129,0.08);cursor:pointer;" onclick="navigate('ai-predictions')">
+          <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:42px;height:42px;border-radius:10px;background:#ecfdf5;display:flex;align-items:center;justify-content:center;color:#059669;">
+                <span class="material-icons-round" style="font-size:24px;">psychology</span>
+              </div>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong style="font-size:0.95rem;color:#0f172a;">AI Stock Velocity &amp; Wholesale Reorder Radar</strong>
+                  <span id="dash-ai-badge" style="background:#059669;color:#fff;font-size:10px;padding:2px 8px;border-radius:6px;font-weight:800;">Live Radar</span>
+                </div>
+                <p id="dash-ai-subtext" style="font-size:0.8rem;color:#64748b;margin:2px 0 0 0;">
+                  Analyzing live dispatch velocity, stockout dates &amp; buyer reorder cadence...
+                </p>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:8px;padding:7px 12px;font-weight:700;display:flex;align-items:center;gap:4px;" onclick="event.stopPropagation();navigate('dead-stock');">
+                <span class="material-icons-round" style="font-size:16px;color:#d97706;">hourglass_empty</span>Dead Stock &amp; Proof
+              </button>
+              <button class="btn btn-sm" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:700;display:flex;align-items:center;gap:4px;" onclick="event.stopPropagation();navigate('ai-predictions');">
+                Launch Radar <span class="material-icons-round" style="font-size:16px;">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon"><span class="material-icons-round">style</span></div><div><span class="stat-value" id="s-products">0</span><span class="stat-label">Total Articles</span></div></div>
+          <div class="stat-card info"><div class="stat-icon"><span class="material-icons-round">category</span></div><div><span class="stat-value" id="s-stock">0</span><span class="stat-label">Total Stock (pcs)</span></div></div>
+          <div class="stat-card success"><div class="stat-icon"><span class="material-icons-round">local_shipping</span></div><div><span class="stat-value" id="s-sales">0</span><span class="stat-label">Today's Dispatches</span></div></div>
+          <div class="stat-card danger"><div class="stat-icon"><span class="material-icons-round">warning</span></div><div><span class="stat-value" id="s-low">0</span><span class="stat-label">Low Stock</span></div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px"><div class="card-header"><h3>📦 Article Stock Summary</h3><button class="btn btn-sm btn-outline" onclick="Dashboard.printSummary()"><span class="material-icons-round" style="font-size:14px">print</span>Print</button></div><div id="article-summary" class="card-body"><div class="empty-state"><span class="material-icons-round">inventory_2</span><p>Loading...</p></div></div></div>
+        <div class="dashboard-grid">
+          <div class="card"><div class="card-header"><h3>Recent Dispatches</h3><a href="#" onclick="navigate('history');return false">View All</a></div><div id="recent-sales" class="card-body"><div class="empty-state"><span class="material-icons-round">receipt_long</span><p>No dispatches yet today</p></div></div></div>
+          <div class="card"><div class="card-header"><h3>Low Stock Alerts</h3></div><div id="low-stock-list" class="card-body"><div class="empty-state"><span class="material-icons-round">check_circle</span><p>All stock levels OK</p></div></div></div>
+        </div>
+      </section>
+
+      <!-- ARTICLES -->
+      <section id="page-articles" class="page">
+        <div class="page-top"><h1>Articles</h1>
+          <div class="page-top-actions">
+            <div class="view-toggle" id="art-view-toggle">
+              <button type="button" class="view-btn active" data-view="grid" onclick="Articles.setView('grid',this)" title="Grid View" aria-label="Grid View"><span class="material-icons-round">grid_view</span></button>
+              <button type="button" class="view-btn" data-view="list" onclick="Articles.setView('list',this)" title="List View" aria-label="List View"><span class="material-icons-round">view_list</span></button>
+            </div>
+            <button type="button" class="btn btn-outline" style="width:auto;border-color:#f59e0b;color:#d97706;font-weight:600;display:inline-flex;align-items:center;gap:6px" onclick="CatalogLinter.open()" title="Audit reference photos for aspect ratio and color anomalies"><span class="material-icons-round" style="font-size:18px;color:#d97706">health_and_safety</span>Audit Catalog Photos</button>
+            <button type="button" class="btn btn-outline" style="width:auto" onclick="BuckleScanner.open('lookup')"><span class="material-icons-round">qr_code_scanner</span>Scan to Find</button>
+            <button type="button" class="btn btn-gold" style="width:auto" onclick="BuckleEntry.open()"><span class="material-icons-round">add_circle</span>Quick Buckle Entry</button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <div class="search-box"><span class="material-icons-round">search</span><input type="text" id="art-search" placeholder="Search articles, SKU, size..." aria-label="Search articles"><button type="button" class="search-clear-btn" id="art-search-clear" aria-label="Clear article search"><span class="material-icons-round" style="font-size:16px">close</span></button></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="chip active" data-type="all" onclick="Articles.filterType(this)">All</button>
+            <button type="button" class="chip" data-type="buckle" onclick="Articles.filterType(this)">Buckles</button>
+            <button type="button" class="chip" data-type="belt" onclick="Articles.filterType(this)">Belts</button>
+            <button type="button" class="chip" data-type="accessory" onclick="Articles.filterType(this)">Accessories</button>
+            <span class="results-count-pill" id="art-count-pill"></span>
+          </div>
+        </div>
+        <div id="articles-grid" class="products-grid"></div>
+      </section>
+
+      <!-- STOCK UPDATE (select article → update) -->
+      <section id="page-inventory" class="page">
+        <div class="page-top"><h1>Stock Update</h1>
+          <div class="view-toggle" id="inv-view-toggle">
+            <button type="button" class="view-btn active" data-view="grid" onclick="Inventory.setView('grid',this)" title="Grid View" aria-label="Grid View"><span class="material-icons-round">grid_view</span></button>
+            <button type="button" class="view-btn" data-view="list" onclick="Inventory.setView('list',this)" title="List View" aria-label="List View"><span class="material-icons-round">view_list</span></button>
+          </div>
+        </div>
+        <p style="color:var(--text-muted);margin-bottom:14px">Select an article to update its stock</p>
+        <div class="filters-bar">
+          <div class="search-box"><span class="material-icons-round">search</span><input type="text" id="inv-search" placeholder="Search stock articles, SKU, size..." aria-label="Search stock articles"><button type="button" class="search-clear-btn" id="inv-search-clear" aria-label="Clear stock search"><span class="material-icons-round" style="font-size:16px">close</span></button></div>
+          <div id="inv-filter-chips" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="chip active" data-type="all" onclick="Inventory.filterType(this)">All</button>
+            <button type="button" class="chip" data-type="buckle" onclick="Inventory.filterType(this)">Buckles</button>
+            <button type="button" class="chip" data-type="belt" onclick="Inventory.filterType(this)">Belts</button>
+            <button type="button" class="chip" data-type="accessory" onclick="Inventory.filterType(this)">Accessories</button>
+            <button type="button" class="chip" onclick="Inventory.toggleLowOnly(this)" style="border-color:rgba(220,38,38,.35);color:var(--danger)">⚠ Low Stock</button>
+            <span class="results-count-pill" id="inv-count-pill"></span>
+          </div>
+        </div>
+        <div id="products-grid" class="products-grid"></div>
+      </section>
+
+      <!-- NEW DISPATCH -->
+      <section id="page-new-sale" class="page">
+        <div class="page-top"><h1>New Dispatch</h1><button type="button" class="btn btn-gold" style="width:auto" onclick="BuckleScanner.open('dispatch')"><span class="material-icons-round">qr_code_scanner</span>AI Camera Scan</button></div>
+        <div class="sale-layout">
+          <div>
+            <div class="search-box" style="margin-bottom:12px"><span class="material-icons-round">search</span><input type="text" id="sale-search" placeholder="Search in-stock articles..." aria-label="Search in-stock articles"><button type="button" class="search-clear-btn" id="sale-search-clear" aria-label="Clear dispatch search"><span class="material-icons-round" style="font-size:16px">close</span></button></div>
+            <div id="sale-product-list" class="sale-products-list"></div>
+          </div>
+          <div class="card cart-section" id="cart-section">
+            <div class="card-header">
+              <h3>📋 Dispatch List</h3>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span id="cart-count" style="color:var(--text-muted);font-size:.85rem">0 items</span>
+                <button type="button" class="cart-drawer-close-btn" onclick="Sales.toggleMobileCart(false)" aria-label="Close cart drawer">✕</button>
+              </div>
+            </div>
+            <div id="cart-items" class="cart-items"><div class="empty-state" style="padding:24px"><span class="material-icons-round">add_shopping_cart</span><p>Add articles to dispatch</p></div></div>
+            <div class="cart-footer">
+              <div class="form-group"><input type="text" id="cust-name" placeholder="Party / Customer Name" required></div>
+              <div class="form-group"><input type="tel" id="cust-phone" placeholder="Phone (optional)" inputmode="tel"></div>
+              <div class="form-group"><textarea id="dispatch-notes" placeholder="Notes (optional)" rows="2" style="width:100%;padding:10px 14px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:16px;resize:vertical"></textarea></div>
+              <button class="btn btn-gold" onclick="Sales.completeSale()"><span class="material-icons-round">check</span>Confirm Dispatch</button>
+            </div>
+          </div>
+        </div>
+        <!-- Mobile Sticky Floating Cart Bar -->
+        <div id="mobile-cart-bar" class="mobile-cart-bar" onclick="Sales.toggleMobileCart(true)">
+          <div class="mobile-cart-bar-badge">
+            <span class="material-icons-round" style="font-size:18px">shopping_cart</span>
+            <span id="mobile-cart-badge-text">0 Articles (0 pcs)</span>
+          </div>
+          <div class="mobile-cart-bar-cta">
+            <span>Review & Dispatch</span>
+            <span class="material-icons-round" style="font-size:20px">chevron_right</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="page-history" class="page">
+        <div class="page-top"><h1>Dispatch History</h1><div class="export-actions"><button class="btn btn-sm btn-export" onclick="Sales.exportCSV()"><span class="material-icons-round" style="font-size:14px">download</span>Export CSV</button><button class="btn btn-outline btn-sm" onclick="Sales.printAllHistory()"><span class="material-icons-round" style="font-size:16px">print</span>Print All</button></div></div>
+        <div class="filters-bar"><div class="form-group" style="margin:0"><input type="date" id="history-date" onchange="Sales.loadHistory()" style="padding:9px 14px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-family:inherit"></div></div>
+        <div class="card"><div id="history-list" class="card-body"><div class="empty-state"><span class="material-icons-round">receipt_long</span><p>No dispatches found</p></div></div></div>
+      </section>
+
+      <!-- STOCK LOG -->
+      <section id="page-stock-log" class="page">
+        <div class="page-top"><h1>Stock Log</h1>
+          <div class="export-actions">
+            <button class="btn btn-sm btn-export" onclick="StockLog.exportCSV()"><span class="material-icons-round" style="font-size:14px">download</span>Export CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="StockLog.printLog()"><span class="material-icons-round" style="font-size:16px">print</span>Print Log</button>
+          </div>
+        </div>
+        <div class="log-filters">
+          <input type="date" id="log-date" onchange="StockLog.load()">
+          <div class="search-box" style="min-width:180px"><span class="material-icons-round">search</span><input type="text" id="log-search" placeholder="Search articles..." aria-label="Search stock log"><button type="button" class="search-clear-btn" id="log-search-clear" aria-label="Clear stock log search"><span class="material-icons-round" style="font-size:16px">close</span></button></div>
+          <select id="log-type" onchange="StockLog.load()"><option value="">All Types</option><option value="add">Stock In</option><option value="remove">Stock Out</option><option value="sale">Dispatched</option><option value="return">Returned</option></select>
+        </div>
+        <div class="card"><div id="stock-log-list" class="card-body"><div class="empty-state"><span class="material-icons-round">assignment</span><p>No stock changes recorded</p></div></div></div>
+      </section>
+
+      <!-- WHATSAPP REPORTS -->
+      <section id="page-reports" class="page">
+        <div class="page-top"><h1>WhatsApp Reports</h1></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <!-- Settings Card -->
+          <div class="card">
+            <div class="card-header"><h3>⚙️ WhatsApp Settings</h3></div>
+            <div class="card-body">
+              <div class="form-group"><label>Owner WhatsApp Number</label><input type="tel" id="wa-number" placeholder="91XXXXXXXXXX (with country code)" inputmode="tel" value=""></div>
+              <div class="form-group"><label>Shop Name</label><input type="text" id="wa-shop" placeholder="e.g. United Belts" value=""></div>
+              <button class="btn btn-gold" style="margin-top:8px" onclick="WhatsApp.saveSettings()"><span class="material-icons-round">save</span>Save Settings</button>
+              <p style="color:var(--text-muted);font-size:.78rem;margin-top:10px">Enter the full number with country code (e.g. 919876543210 for India)</p>
+            </div>
+          </div>
+          <!-- Send Report Card -->
+          <div class="card">
+            <div class="card-header"><h3>📊 Daily Report</h3></div>
+            <div class="card-body">
+              <div id="report-preview" style="background:var(--bg-input);border-radius:var(--radius-sm);padding:14px;font-size:.85rem;color:var(--text-secondary);white-space:pre-wrap;max-height:300px;overflow-y:auto;margin-bottom:16px">Click 'Generate' to preview today's report...</div>
+              <div style="display:flex;gap:10px">
+                <button class="btn btn-outline" style="flex:1" onclick="WhatsApp.generateReport()"><span class="material-icons-round" style="font-size:16px">refresh</span>Generate</button>
+                <button class="btn btn-gold" style="flex:1" onclick="WhatsApp.sendReport()"><span class="material-icons-round" style="font-size:16px">send</span>Send via WhatsApp</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Report History -->
+        <div class="card" style="margin-top:16px">
+          <div class="card-header"><h3>📋 Sent Reports</h3></div>
+          <div id="report-history" class="card-body"><div class="empty-state"><span class="material-icons-round">history</span><p>No reports sent yet</p></div></div>
+        </div>
+      </section>
+
+      <!-- USER MANAGEMENT (Admin only) -->
+      <section id="page-users" class="page">
+        <div class="page-top"><h1>User Management</h1></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card">
+            <div class="card-header"><h3>➕ Create New User</h3></div>
+            <div class="card-body">
+              <form id="admin-create-user-form" onsubmit="UserMgmt.createUser(event)">
+                <div class="form-group"><label>Full Name</label><input type="text" id="new-user-name" placeholder="e.g. Arif Khan" required></div>
+                <div class="form-group"><label>User ID</label><input type="text" id="new-user-id" placeholder="e.g. arif123 (no spaces)" required autocapitalize="none" autocorrect="off" pattern="[a-zA-Z0-9_.-]+" title="Only letters, numbers, dots, hyphens and underscores"></div>
+                <div class="form-group"><label>Password</label><input type="text" id="new-user-pass" placeholder="Min 6 characters" required minlength="6"><p style="color:var(--text-muted);font-size:.75rem;margin-top:4px">Share these credentials with the user</p></div>
+                <button type="submit" class="btn btn-gold" style="margin-top:8px"><span class="material-icons-round">person_add</span>Create User</button>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>👥 Existing Users</h3><button class="btn btn-sm btn-outline" onclick="UserMgmt.loadUsers()"><span class="material-icons-round" style="font-size:14px">refresh</span>Refresh</button></div>
+            <div id="users-list" class="card-body"><div class="empty-state"><span class="material-icons-round">group</span><p>Loading users...</p></div></div>
+          </div>
+        </div>
+        <!-- Admin Danger Zone -->
+        <div class="danger-zone" id="admin-danger-zone" style="margin-top:24px">
+          <h4><span class="material-icons-round" style="font-size:18px">warning</span> Danger Zone</h4>
+          <p>Clear active history from the app. All cleared records are <strong>safely preserved in your database archive vault</strong> and can be restored anytime. Article master data and current warehouse stocks remain untouched.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-danger" onclick="AdminTools.clearHistory('sales')"><span class="material-icons-round" style="font-size:14px">delete_sweep</span>Clear Dispatches</button>
+            <button class="btn btn-sm btn-danger" onclick="AdminTools.clearHistory('stockLog')"><span class="material-icons-round" style="font-size:14px">delete_sweep</span>Clear Stock Log</button>
+            <button class="btn btn-sm btn-danger" onclick="AdminTools.clearHistory('reportHistory')"><span class="material-icons-round" style="font-size:14px">delete_sweep</span>Clear Reports</button>
+            <button class="btn btn-sm btn-danger" style="background:rgba(220,38,38,.15);font-weight:700" onclick="AdminTools.clearAllHistory()"><span class="material-icons-round" style="font-size:14px">delete_forever</span>Clear ALL History</button>
+          </div>
+        </div>
+
+        <!-- Secure Database Archive & Recovery Vault -->
+        <div class="card" id="admin-vault-card" style="margin-top:20px;border:1px solid #e2e8f0;background:#ffffff;border-radius:12px;padding:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:36px;height:36px;border-radius:9px;background:rgba(13,159,110,.1);color:var(--success);display:flex;align-items:center;justify-content:center">
+                <span class="material-icons-round" style="font-size:20px">security</span>
+              </div>
+              <div>
+                <h4 style="margin:0;font-weight:700;font-size:1.02rem;color:var(--text-primary)">Secure Database Recovery Vault</h4>
+                <div style="font-size:.75rem;color:var(--text-muted)">Permanent disaster backup & zero-data-loss storage</div>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="AdminTools.loadArchiveStats()" style="padding:4px 10px;font-size:.78rem">
+              <span class="material-icons-round" style="font-size:14px">refresh</span>Check Vault
+            </button>
+          </div>
+          <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:16px;line-height:1.5">
+            Whenever history is cleared or deleted, it is hidden from staff in the app but <strong>safely stored in your database recovery vault</strong>. You can restore any dataset back to the live app at any time with full transaction integrity.
+          </p>
+          <div id="vault-stats-container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;text-align:center">
+              <div style="font-size:.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase">Archived Dispatches</div>
+              <div id="vault-count-sales" style="font-size:1.4rem;font-weight:800;color:var(--primary);margin:6px 0">—</div>
+              <button class="btn btn-sm btn-outline" style="width:100%;font-size:.75rem;padding:5px 8px" onclick="AdminTools.restoreFromArchive('sales')">
+                <span class="material-icons-round" style="font-size:13px">restore</span>Restore Dispatches
+              </button>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;text-align:center">
+              <div style="font-size:.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase">Archived Stock Logs</div>
+              <div id="vault-count-stockLog" style="font-size:1.4rem;font-weight:800;color:var(--primary);margin:6px 0">—</div>
+              <button class="btn btn-sm btn-outline" style="width:100%;font-size:.75rem;padding:5px 8px" onclick="AdminTools.restoreFromArchive('stockLog')">
+                <span class="material-icons-round" style="font-size:13px">restore</span>Restore Stock Logs
+              </button>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;text-align:center">
+              <div style="font-size:.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase">Archived Reports</div>
+              <div id="vault-count-reports" style="font-size:1.4rem;font-weight:800;color:var(--primary);margin:6px 0">—</div>
+              <button class="btn btn-sm btn-outline" style="width:100%;font-size:.75rem;padding:5px 8px" onclick="AdminTools.restoreFromArchive('reportHistory')">
+                <span class="material-icons-round" style="font-size:13px">restore</span>Restore Reports
+              </button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;border-top:1px solid var(--border);padding-top:14px">
+            <button class="btn btn-sm btn-gold" onclick="AdminTools.restoreAllFromArchive()" style="font-weight:700;padding:7px 14px">
+              <span class="material-icons-round" style="font-size:16px">settings_backup_restore</span>Restore ALL Data to App
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="page-analytics" class="page">
+        <div class="page-top"><h1>Analytics</h1></div>
+        <div class="analytics-period-chips">
+          <button class="chip active" data-period="week" onclick="Analytics.setPeriod('week',this)">This Week</button>
+          <button class="chip" data-period="month" onclick="Analytics.setPeriod('month',this)">This Month</button>
+          <button class="chip" data-period="30days" onclick="Analytics.setPeriod('30days',this)">Last 30 Days</button>
+          <button class="chip" data-period="all" onclick="Analytics.setPeriod('all',this)">All Time</button>
+        </div>
+        <div class="stats-grid" id="analytics-stats">
+          <div class="stat-card success"><div class="stat-icon"><span class="material-icons-round">local_shipping</span></div><div><span class="stat-value" id="an-dispatched">0</span><span class="stat-label">Total Dispatched (pcs)</span></div></div>
+          <div class="stat-card info"><div class="stat-icon"><span class="material-icons-round">add_circle</span></div><div><span class="stat-value" id="an-stockin">0</span><span class="stat-label">Total Stock In (pcs)</span></div></div>
+          <div class="stat-card danger"><div class="stat-icon"><span class="material-icons-round">assignment_return</span></div><div><span class="stat-value" id="an-returns">0</span><span class="stat-label">Total Returns (pcs)</span></div></div>
+          <div class="stat-card"><div class="stat-icon"><span class="material-icons-round">people</span></div><div><span class="stat-value" id="an-customers">0</span><span class="stat-label">Unique Customers</span></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card"><div class="card-header"><h3>📦 Top 10 Articles (by pcs dispatched)</h3></div><div id="analytics-top-articles" class="card-body"><div class="empty-state"><span class="material-icons-round">insights</span><p>Loading...</p></div></div></div>
+          <div class="card"><div class="card-header"><h3>👥 Top 10 Customers (by pcs dispatched)</h3></div><div id="analytics-top-customers" class="card-body"><div class="empty-state"><span class="material-icons-round">insights</span><p>Loading...</p></div></div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="card-header"><h3>📊 Daily Dispatch Trend</h3></div><div id="analytics-trend" class="card-body"><div class="empty-state"><span class="material-icons-round">insights</span><p>Loading...</p></div></div></div>
+      </section>
+
+      <!-- RETURNS -->
+      <section id="page-returns" class="page">
+        <div class="page-top"><h1>Returns / Exchange</h1></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card">
+            <div class="card-header"><h3>📥 New Return</h3></div>
+            <div class="card-body">
+              <div class="form-group"><label>Article</label>
+                <div class="search-box" style="margin-bottom:8px"><span class="material-icons-round">search</span><input type="text" id="return-art-search" placeholder="Search articles..." autocomplete="off" aria-label="Search return articles"><button type="button" class="search-clear-btn" id="return-art-search-clear" aria-label="Clear return search"><span class="material-icons-round" style="font-size:16px">close</span></button></div>
+                <select id="return-article" style="width:100%;padding:10px 14px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:.9rem"><option value="">— Select article —</option></select>
+              </div>
+              <div class="form-group"><label>Quantity (pcs)</label><input type="number" id="return-qty" placeholder="0" min="1" inputmode="numeric" pattern="[0-9]*" required></div>
+              <div class="form-group"><label>Customer Name</label><input type="text" id="return-customer" placeholder="Who returned?"></div>
+              <div class="form-group"><label>Reason / Notes (optional)</label><textarea id="return-reason" placeholder="Reason for return..." rows="2" style="width:100%;padding:10px 14px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:.9rem;resize:vertical"></textarea></div>
+              <button class="btn btn-gold" onclick="Returns.submit()"><span class="material-icons-round">check</span>Submit Return</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📋 Return History</h3></div>
+            <div id="returns-list" class="card-body" style="max-height:500px;overflow-y:auto"><div class="empty-state"><span class="material-icons-round">assignment_return</span><p>No returns recorded yet</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI STOCK VELOCITY & REORDER RADAR PAGE -->
+      <section id="page-ai-predictions" class="page">
+        
+
+    <!-- Hero Title Banner -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <h1>
+          <span>🧠 AI Stock Velocity & Wholesale Reorder Predictor</span>
+        </h1>
+        <p>
+          Continuously forecasts exact article depletion dates, flags critical stockouts before you run dry, and predicts when recurring wholesale parties will order next.
+        </p>
+      </div>
+      <div>
+        <div class="ai-live-badge">
+          <span class="pulse-dot"></span>
+          PREDICTIVE RADAR • LIVE FORECAST
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Summary Grid -->
+    <section class="kpi-grid">
+      <div class="kpi-card critical">
+        <div class="kpi-header">
+          <span class="kpi-label">Stockout Critical</span>
+          <div class="kpi-icon"><span class="material-icons-round">error</span></div>
+        </div>
+        <div class="kpi-value" id="kpi-critical-count">0 SKUs</div>
+        <div class="kpi-subtext" id="kpi-critical-revenue">Analyzing live warehouse velocity...</div>
+      </div>
+
+      <div class="kpi-card warning">
+        <div class="kpi-header">
+          <span class="kpi-label">Party Orders Expected</span>
+          <div class="kpi-icon"><span class="material-icons-round">notification_important</span></div>
+        </div>
+        <div class="kpi-value" id="kpi-due-parties">0 Parties</div>
+        <div class="kpi-subtext" id="kpi-due-sub">Parties nearing reorder window</div>
+      </div>
+
+      <div class="kpi-card surge">
+        <div class="kpi-header">
+          <span class="kpi-label">Fastest Moving SKU</span>
+          <div class="kpi-icon"><span class="material-icons-round">local_fire_department</span></div>
+        </div>
+        <div class="kpi-value" id="kpi-surge-val">0.0 pcs/d</div>
+        <div class="kpi-subtext" id="kpi-surge-name">Calculating 7d EWMA dispatch speed</div>
+      </div>
+
+      <div class="kpi-card purple">
+        <div class="kpi-header">
+          <span class="kpi-label">Overdue Party Warning</span>
+          <div class="kpi-icon"><span class="material-icons-round">history_toggle_off</span></div>
+        </div>
+        <div class="kpi-value" id="kpi-overdue-val">0 Parties</div>
+        <div class="kpi-subtext" id="kpi-overdue-sub">Past regular dispatch interval</div>
+      </div>
+    </section>
+
+    <!-- Demand Simulator Box -->
+    <section class="simulator-box">
+      <div class="sim-info">
+        <h3><span class="material-icons-round" style="color:#10b981">tune</span> Interactive Market Demand Simulator</h3>
+        <p>Simulate market rush or festive peak sales to test warehouse stock longevity and automated reorder triggers:</p>
+      </div>
+      <div class="sim-control">
+        <div class="sim-slider-wrap">
+          <div class="sim-slider-labels">
+            <span>Normal Velocity (1.0x)</span>
+            <span id="slider-multiplier-label">+0% Surge</span>
+            <span>Festive Rush (2.5x)</span>
+          </div>
+          <input type="range" min="100" max="250" value="100" class="slider" id="demand-slider" oninput="handleDemandSim(this.value)">
+        </div>
+        <div class="sim-badge" id="sim-factor-badge">1.0x BASELINE</div>
+      </div>
+    </section>
+
+    <!-- FLAGSHIP: WHOLESALE ORDER CYCLE & STOCK PREDICTOR -->
+    <section class="ai-brain-lab" id="brain-lab">
+      <div class="brain-lab-header">
+        <div class="brain-lab-title">
+          <div class="brain-lab-icon">
+            <span class="material-icons-round">analytics</span>
+          </div>
+          <div>
+            <h2>Wholesale Order Cycle & Stock Collision Simulator</h2>
+            <p>Select any wholesale buyer to simulate their upcoming order date, expected quantity, and warehouse stock availability in real-time.</p>
+          </div>
+        </div>
+        <div class="brain-status-pill">
+          <span class="pulse-dot"></span>
+          REAL-TIME PREDICTIVE RADAR
+        </div>
+      </div>
+
+      <!-- Party Switcher Tabs -->
+      <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">
+        1. Select Wholesale Buyer to View Order Predictions:
+      </div>
+      <div class="brain-party-switcher" id="brain-party-tabs">
+        <!-- Rendered dynamically by JavaScript -->
+      </div>
+
+      <!-- Real-Time Input Sliders & Parameters -->
+      <div class="brain-controls-row">
+        <div class="brain-control-group">
+          <div class="brain-control-header">
+            <span>Days Elapsed Since Last Order:</span>
+            <strong id="lab-elapsed-display">16 Days</strong>
+          </div>
+          <input type="range" min="1" max="35" value="16" class="slider" id="lab-elapsed-slider" oninput="handleLabElapsedChange(this.value)">
+          <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#64748b;font-family:var(--font-mono)">
+            <span>1d (Fresh)</span>
+            <span id="lab-cycle-mean-marker">Regular: 16 Days</span>
+            <span>35d (Overdue)</span>
+          </div>
+        </div>
+
+        <div class="brain-control-group">
+          <div class="brain-control-header">
+            <span>Warehouse Physical Stock:</span>
+            <strong id="lab-stock-display">24 pcs</strong>
+          </div>
+          <input type="range" min="0" max="100" value="24" class="slider" id="lab-stock-slider" oninput="handleLabStockChange(this.value)">
+          <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#64748b;font-family:var(--font-mono)">
+            <span>0 pcs (Stockout)</span>
+            <span>50 pcs</span>
+            <span>100 pcs (Buffer)</span>
+          </div>
+        </div>
+
+        <div class="brain-control-group">
+          <div class="brain-control-header">
+            <span>Buffer Protection Level:</span>
+            <strong id="lab-zscore-display">High (97.5%)</strong>
+          </div>
+          <div class="confidence-toggle-group">
+            <button class="conf-btn" onclick="setLabConfidence(1.65, '90.0%', this)">Standard (90%)</button>
+            <button class="conf-btn active" onclick="setLabConfidence(1.96, '97.5%', this)">High (97.5%)</button>
+            <button class="conf-btn" onclick="setLabConfidence(2.58, '99.5%', this)">Maximum (99.5%)</button>
+          </div>
+          <div style="font-size:0.7rem;color:#64748b;margin-top:2px;">
+            Target safety stock against unexpected demand spikes
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Step Live Prediction Cards -->
+      <div class="brain-calc-grid">
+        <!-- Step 1 -->
+        <div class="brain-calc-card">
+          <div>
+            <div class="brain-calc-step">
+              <span class="material-icons-round" style="font-size:14px">history</span>
+              STEP 1: BUYING CADENCE
+            </div>
+            <div class="brain-calc-name">Regular Order Frequency</div>
+            <div class="brain-primary-number num-cyan" id="lab-val-intervals">
+              Every 16 Days
+            </div>
+          </div>
+          <div class="brain-calc-details" id="lab-details-intervals">
+            High Repeatability: 98.4% Consistency<br>
+            Order cycle timing is steady and predictable.
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="brain-calc-card">
+          <div>
+            <div class="brain-calc-step">
+              <span class="material-icons-round" style="font-size:14px">event_repeat</span>
+              STEP 2: NEXT ORDER TIMING
+            </div>
+            <div class="brain-calc-name">Order Arrival Likelihood</div>
+            <div class="brain-primary-number num-danger" id="lab-val-prob">
+              96.8%
+            </div>
+          </div>
+          <div class="brain-calc-details" id="lab-details-prob">
+            Order arrival imminent within 24-48 hours.<br>
+            16 days elapsed since last dispatch.
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="brain-calc-card">
+          <div>
+            <div class="brain-calc-step">
+              <span class="material-icons-round" style="font-size:14px">trending_up</span>
+              STEP 3: EXPECTED ORDER SIZE
+            </div>
+            <div class="brain-calc-name">Predicted Order Quantity</div>
+            <div class="brain-primary-number num-warning" id="lab-val-volume">
+              52 pcs
+            </div>
+          </div>
+          <div class="brain-calc-details" id="lab-details-volume">
+            Article #104 Black Belt<br>
+            Estimated Wholesale Value: ₹21,840
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="brain-calc-card">
+          <div>
+            <div class="brain-calc-step">
+              <span class="material-icons-round" style="font-size:14px">inventory</span>
+              STEP 4: WAREHOUSE READINESS
+            </div>
+            <div class="brain-calc-name">Stock Shortfall Alert</div>
+            <div class="brain-primary-number num-danger" id="lab-val-collision">
+              -28 pcs
+            </div>
+          </div>
+          <div class="brain-calc-details" id="lab-details-collision">
+            Stockout in 0.9 days! Factory PO of 100 pcs required TODAY (Lead Time 4d).
+          </div>
+        </div>
+      </div>
+
+      <!-- Brain Lab Interactive Action Bar -->
+      <div class="brain-lab-footer">
+        <div class="brain-impact-summary" id="lab-impact-summary">
+          <span class="material-icons-round">notification_important</span>
+          <span id="lab-impact-text"><strong>CRITICAL SHORTFALL:</strong> Warehouse will run dry of Article #104 the moment Metro Leather House places their recurring order.</span>
+        </div>
+        <div class="brain-action-btns">
+          <button class="btn-brain-wa-party" onclick="openLabPartyOutreach()">
+            <span class="material-icons-round" style="font-size:16px">chat</span>
+            WhatsApp Pre-Book Party
+          </button>
+          <button class="btn-brain-wa-factory" onclick="openLabFactoryPO()">
+            <span class="material-icons-round" style="font-size:16px">local_shipping</span>
+            Factory PO (<span id="lab-btn-reorder-qty">100</span> pcs)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ARTICLE VELOCITY & SUPPLIER REORDERS -->
+    <section style="margin-bottom: 36px;">
+      <div class="section-title-wrap">
+        <div class="section-title">
+          <span class="material-icons-round" style="color:var(--danger-color)">warning</span>
+          Article Velocity & Supplier Reorder Action Center
+        </div>
+        <div class="filter-chips">
+          <button class="chip active" onclick="filterAlerts('all', this)">All Items</button>
+          <button class="chip chip-critical" onclick="filterAlerts('critical', this)">🔴 Critical (&lt; 4 Days)</button>
+          <button class="chip" onclick="filterAlerts('warning', this)">🟡 Warning (4-7 Days)</button>
+          <button class="chip" onclick="filterAlerts('surge', this)">🔥 Surging (+25%)</button>
+        </div>
+      </div>
+
+      <div class="alerts-feed" id="alerts-feed">
+        <!-- Dynamically rendered -->
+      </div>
+    </section>
+
+    <!-- SECTION 2: PARTY-WISE RECURRING PURCHASE INTELLIGENCE -->
+    <section style="margin-bottom: 36px;">
+      <div class="section-title-wrap">
+        <div class="section-title">
+          <span class="material-icons-round" style="color:var(--purple-accent)">groups</span>
+          Party-Wise Recurring Purchase & Cadence Predictor
+        </div>
+        <div class="filter-chips">
+          <button type="button" class="chip active" onclick="filterParties('all', this)">All Parties</button>
+          <button type="button" class="chip" onclick="filterParties('due_soon', this)">🚨 Due Soon</button>
+          <button type="button" class="chip" onclick="filterParties('due_today', this)">🔴 Expected Today</button>
+          <button type="button" class="chip" onclick="filterParties('overdue', this)">⚠️ Overdue</button>
+        </div>
+      </div>
+
+      <div class="party-grid" id="party-cards-container">
+        <!-- Dynamically rendered -->
+      </div>
+    </section>
+
+    <!-- SECTION 2.5: MULTI-PARTY DEMAND OVERLAP & STOCK COLLISION RADAR -->
+    <section class="collision-radar-card">
+      <div class="section-title-wrap">
+        <div class="section-title">
+          <span class="material-icons-round" style="color:var(--danger-color)">hub</span>
+          Multi-Party Demand Overlap &amp; Warehouse Collision Radar
+        </div>
+        <span style="font-size:0.82rem;color:var(--text-muted);font-family:var(--font-mono)">
+          Aggregates overlapping party order cycles against current physical warehouse stock
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="collision-table">
+          <thead>
+            <tr>
+              <th>Target Article / SKU</th>
+              <th>Warehouse Stock</th>
+              <th>Regular Buyers</th>
+              <th>Est. Overlap Demand</th>
+              <th>Collision Balance</th>
+              <th>Shortfall Gap</th>
+              <th>Recommended Action</th>
+            </tr>
+          </thead>
+          <tbody id="collision-tbody">
+            <!-- Dynamically populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: FULL ARTICLE VELOCITY MATRIX -->
+    <section>
+      <div class="section-title-wrap">
+        <div class="section-title">
+          <span class="material-icons-round" style="color:var(--emerald-glow)">table_chart</span>
+          Warehouse Article Velocity Matrix
+        </div>
+        <span style="font-size:0.82rem;color:var(--text-muted)">Live Stockout Protection &amp; Recommended Factory Orders</span>
+      </div>
+
+      <div class="table-container">
+        <div class="table-responsive">
+          <table class="velocity-table">
+            <thead>
+              <tr>
+                <th>Article / Code</th>
+                <th>Category</th>
+                <th>Current Stock</th>
+                <th>Daily Velocity</th>
+                <th>Depletion Forecast</th>
+                <th>Status</th>
+                <th>Recommended Reorder</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="velocity-tbody">
+              <!-- Dynamically rendered -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  
+      </section>
+
+      <!-- DEAD-STOCK & SLOW-MOVER AGING FINDER + COMEBACK PROOF -->
+      <section id="page-dead-stock" class="page">
+        <div class="page-top">
+          <h1>Dead-Stock &amp; Comeback Proof</h1>
+          <div class="page-top-actions">
+            <button type="button" class="btn btn-sm btn-outline" onclick="DeadStock.load(true)"><span class="material-icons-round" style="font-size:16px">refresh</span>Refresh Data</button>
+            <button type="button" class="btn btn-sm btn-export" onclick="DeadStock.exportCSV()"><span class="material-icons-round" style="font-size:15px">download</span>Export CSV</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="DeadStock.printReport()"><span class="material-icons-round" style="font-size:16px">print</span>Print Report</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card danger"><div class="stat-icon"><span class="material-icons-round">ac_unit</span></div><div><span class="stat-value" id="ds-kpi-dead">0</span><span class="stat-label">Dead Stock (60d+ / Untouched)</span></div></div>
+          <div class="stat-card"><div class="stat-icon"><span class="material-icons-round">hourglass_bottom</span></div><div><span class="stat-value" id="ds-kpi-aging">0</span><span class="stat-label">Aging Stock (30–59d Idle)</span></div></div>
+          <div class="stat-card info"><div class="stat-icon"><span class="material-icons-round">speed</span></div><div><span class="stat-value" id="ds-kpi-slow">0</span><span class="stat-label">Slow-Movers (&lt;15% Turn)</span></div></div>
+          <div class="stat-card danger"><div class="stat-icon"><span class="material-icons-round">inventory</span></div><div><span class="stat-value" id="ds-kpi-frozen">0 pcs</span><span class="stat-label">Frozen Idle Pieces</span></div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><h3>📊 Verified Party Comeback &amp; Repeat Order Proof</h3></div>
+          <div class="card-body" id="ds-proof-summary">
+            <div class="empty-state"><span class="material-icons-round">fact_check</span><p>Open page to scan ledger proofs...</p></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><h3>🧊 Warehouse Stock Aging Breakdown</h3></div>
+          <div class="card-body">
+            <div class="filters-bar" style="margin-bottom:14px">
+              <div class="search-box"><span class="material-icons-round">search</span><input type="text" id="ds-search" placeholder="Search dead/slow articles..." aria-label="Search dead stock articles"><button type="button" class="search-clear-btn" id="ds-search-clear" aria-label="Clear search"><span class="material-icons-round" style="font-size:16px">close</span></button></div>
+              <div id="ds-filter-chips" style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="chip active" onclick="DeadStock.setFilter('all',this)">All Held Stock</button>
+                <button type="button" class="chip" onclick="DeadStock.setFilter('dead',this)">🧊 Dead / Untouched</button>
+                <button type="button" class="chip" onclick="DeadStock.setFilter('aging',this)">⏳ Aging (30–59d)</button>
+                <button type="button" class="chip" onclick="DeadStock.setFilter('slow',this)">🐢 Slow-Movers</button>
+                <button type="button" class="chip" onclick="DeadStock.setFilter('active',this)">🔥 Healthy</button>
+              </div>
+            </div>
+            <div id="ds-products-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>📜 Former Ledger SKUs Stopped Moving</h3></div>
+          <div class="card-body" id="ds-historical-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="thurtle-app-footer"><span>Made by</span> <strong>THURTLE</strong> <span class="thurtle-dot">·</span> <em>Build. Automate. Scale.</em></div>
+  <nav id="bottom-nav">
+    <a class="bnav-item active" data-page="dashboard" onclick="navigate('dashboard')"><span class="material-icons-round">dashboard</span>Home</a>
+    <a class="bnav-item" data-page="articles" onclick="navigate('articles')"><span class="material-icons-round">style</span>Articles</a>
+    <a class="bnav-item" data-page="inventory" onclick="navigate('inventory')"><span class="material-icons-round">inventory_2</span>Stock</a>
+    <a class="bnav-item" data-page="new-sale" onclick="navigate('new-sale')"><span class="material-icons-round">local_shipping</span>Dispatch</a>
+    <a class="bnav-item" data-page="history" onclick="navigate('history')"><span class="material-icons-round">receipt_long</span>History</a>
+    <a class="bnav-item" id="bnav-more" onclick="toggleMoreMenu(event)">
+      <span class="material-icons-round">more_horiz</span>More
+      <div class="more-menu" id="more-menu">
+                <a class="more-menu-item" data-page="ai-predictions" onclick="navigateFromMore('ai-predictions',event)"><span class="material-icons-round" style="color:#059669;">psychology</span>AI Reorder Radar</a>
+        <a class="more-menu-item" data-page="dead-stock" onclick="navigateFromMore('dead-stock',event)"><span class="material-icons-round" style="color:#d97706;">hourglass_empty</span>Dead Stock &amp; Proof</a>
+        <a class="more-menu-item" data-page="stock-log" onclick="navigateFromMore('stock-log',event)"><span class="material-icons-round">assignment</span>Stock Log</a>
+        <a class="more-menu-item" data-page="reports" onclick="navigateFromMore('reports',event)"><span class="material-icons-round">send</span>WhatsApp Reports</a>
+        <a class="more-menu-item" data-page="analytics" onclick="navigateFromMore('analytics',event)"><span class="material-icons-round">insights</span>Analytics</a>
+        <a class="more-menu-item" data-page="returns" onclick="navigateFromMore('returns',event)"><span class="material-icons-round">assignment_return</span>Returns</a>
+        <a class="more-menu-item" data-page="users" id="bnav-more-users" style="display:none" onclick="navigateFromMore('users',event)"><span class="material-icons-round">admin_panel_settings</span>User Management</a>
+      </div>
+    </a>
+  </nav>
+</div>
+
+<div id="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" onclick="if(event.target===this)closeModal()"><div class="modal-box" id="modal-box"></div></div>
+<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- AI Radar Modals -->
+  <div class="modal-overlay" id="wa-modal" role="dialog" aria-modal="true" aria-label="Supplier Reorder WhatsApp">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3>
+          <span class="material-icons-round" style="color:#25d366">chat</span>
+          1-Click WhatsApp Supplier Reorder
+        </h3>
+        <button type="button" class="modal-close" onclick="closeWaModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">
+          Generated automatically by AI Stock Engine with live SKU, burn rate, and calculated batch quantity:
+        </p>
+        <div class="wa-preview-bubble" id="wa-preview-text"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeWaModal()">Cancel</button>
+          <button type="button" class="btn-wa-send" onclick="sendWhatsAppOrder()">
+            <span class="material-icons-round" style="font-size:18px">send</span>
+            Open WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="party-wa-modal" role="dialog" aria-modal="true" aria-label="Wholesale WhatsApp Outreach">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3>
+          <span class="material-icons-round" style="color:#25d366">chat</span>
+          Proactive Wholesale WhatsApp Outreach
+        </h3>
+        <button type="button" class="modal-close" onclick="closePartyModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">
+          Generated with natural wholesale etiquette, mentioning their regular articles and pre-booking readiness:
+        </p>
+        <div class="wa-preview-bubble" id="party-wa-text"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closePartyModal()">Cancel</button>
+          <button type="button" class="btn-wa-send" onclick="sendPartyWhatsApp()">
+            <span class="material-icons-round" style="font-size:18px">send</span>
+            Open WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script defer src="js/core.js?v=9.4"></script>
+  <script defer src="js/modules.js?v=9.4"></script>
+  <script defer src="js/dead-stock.js?v=9.4"></script>
+  <script defer src="js/ai-engine.js?v=9.4"></script>
+  <script defer src="js/buckle-vision-v3.1.js?v=9.4"></script>
+  <script defer src="js/buckle-scanner.js?v=9.4"></script>
+  <script defer src="js/buckle-scanner-patch-v3.1.js?v=9.4"></script>
+  <script defer src="js/catalog-linter-v3.1.js?v=9.4"></script>
+  <script defer src="js/v3.1-bridge.js?v=9.4"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

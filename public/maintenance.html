@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>THURTLE — UnitedIQ Under Active Development</title>
+  <meta name="description" content="UnitedIQ by Thurtle is currently undergoing a major technological upgrade with Next-Gen AI stock prediction and automated manufacturing orchestration.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-base: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-highlight: rgba(5, 150, 105, 0.35);
+      --emerald-glow: #059669;
+      --emerald-bright: #10b981;
+      --emerald-deep: #064e3b;
+      --emerald-light: #ecfdf5;
+      --cyan-accent: #0284c7;
+      --gold-accent: #d97706;
+      --gold-bright: #f59e0b;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+      --shadow-xl: 0 20px 40px -12px rgba(15, 23, 42, 0.09), 0 0 1px 1px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      touch-action: pan-y; /* Prevent gesture locking on mobile */
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-display);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    /* Ambient Interactive Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Ambient Background Glows */
+    .ambient-glow {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.45;
+    }
+
+    .glow-1 {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(90vw, 750px);
+      height: min(60vh, 500px);
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(6, 182, 212, 0.08) 50%, transparent 75%);
+    }
+
+    .glow-2 {
+      bottom: -10%;
+      right: 5%;
+      width: min(80vw, 550px);
+      height: min(50vh, 450px);
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+    }
+
+    /* Subtle Architectural Grid */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      z-index: 1;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 1200px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .top-nav { padding: 24px 32px; }
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand-mini-shell {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+      border: 1.5px solid rgba(5, 150, 105, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .brand-tag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--emerald-glow);
+      text-transform: uppercase;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sound-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 100px;
+      background: #ffffff;
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--emerald-deep);
+      white-space: nowrap;
+    }
+
+    .status-badge .text-full { display: inline; }
+    .status-badge .text-short { display: none; }
+
+    @media (max-width: 480px) {
+      .status-badge .text-full { display: none; }
+      .status-badge .text-short { display: inline; }
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 8px var(--emerald-bright);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1.5px solid var(--emerald-bright);
+      animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes ping {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    /* Main Container */
+    .hero-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 960px;
+      padding: 6px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* ========================================================
+       RESPONSIVE FULL-MOTION THURTLE STAGE (MOBILE TUNED)
+       ======================================================== */
+    .thurtle-stage {
+      position: relative;
+      width: min(78vw, 320px);
+      height: min(78vw, 320px);
+      margin: 8px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      perspective: 1000px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .thurtle-rotator {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.12s cubic-bezier(0.2, 0, 0.2, 1);
+    }
+
+    .thurtle-buoyancy {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatGentle 5.5s ease-in-out infinite alternate;
+      transform-style: preserve-3d;
+    }
+
+    @keyframes floatGentle {
+      0% { transform: translateY(0px) rotateZ(0deg); }
+      50% { transform: translateY(-12px) rotateZ(1.5deg); }
+      100% { transform: translateY(6px) rotateZ(-1.5deg); }
+    }
+
+    /* Hyper Boost Dive on Tap */
+    .thurtle-stage.boosting .thurtle-buoyancy {
+      animation: boostDive 1.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes boostDive {
+      0% { transform: scale(1) translateY(0); }
+      25% { transform: scale(0.88) translateY(16px) rotateX(12deg); }
+      50% { transform: scale(1.15) translateY(-28px) rotateX(-10deg); }
+      80% { transform: scale(0.96) translateY(4px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* Responsive Telemetry & Energy Rings */
+    .orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .orbit-ring-1 {
+      width: 98%;
+      height: 98%;
+      border: 1.5px dashed rgba(5, 150, 105, 0.25);
+      animation: spinClockwise 40s linear infinite;
+    }
+
+    .orbit-ring-2 {
+      width: 82%;
+      height: 82%;
+      border: 1px solid rgba(2, 132, 199, 0.2);
+      border-left-color: var(--emerald-bright);
+      border-right-color: var(--gold-bright);
+      animation: spinCounter 24s linear infinite;
+    }
+
+    .orbit-ring-3 {
+      width: 66%;
+      height: 66%;
+      border: 1.5px dotted rgba(217, 119, 6, 0.35);
+      animation: spinClockwise 18s linear infinite;
+    }
+
+    .radar-sweep {
+      position: absolute;
+      width: 82%;
+      height: 82%;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.16) 0deg, transparent 60deg, transparent 360deg);
+      animation: spinClockwise 6s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spinClockwise { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCounter { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    /* The Master SVG Turtle */
+    .turtle-svg {
+      width: 78%;
+      height: 78%;
+      filter: drop-shadow(0 14px 26px rgba(5, 150, 105, 0.22)) drop-shadow(0 6px 12px rgba(15, 23, 42, 0.08));
+      overflow: visible;
+      transform-style: preserve-3d;
+    }
+
+    /* Swimming Appendages Animations */
+    .turtle-flipper-fl {
+      transform-origin: 125px 145px;
+      animation: paddleLeft var(--swim-speed, 4.2s) ease-in-out infinite alternate;
+    }
+    .turtle-flipper-fr {
+      transform-origin: 275px 145px;
+      animation: paddleRight var(--swim-speed, 4.2s) ease-in-out infinite alternate;
+    }
+    .turtle-flipper-bl {
+      transform-origin: 145px 265px;
+      animation: steerLeft var(--swim-speed, 4.2s) ease-in-out infinite alternate;
+    }
+    .turtle-flipper-br {
+      transform-origin: 255px 265px;
+      animation: steerRight var(--swim-speed, 4.2s) ease-in-out infinite alternate;
+    }
+    .turtle-head-wrap {
+      transform-origin: 200px 90px;
+      transition: transform 0.15s ease-out;
+    }
+    .turtle-tail {
+      transform-origin: 200px 305px;
+      animation: tailSway 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes paddleLeft {
+      0% { transform: rotate(-8deg) scaleY(0.95); }
+      50% { transform: rotate(16deg) scaleY(1.05); }
+      100% { transform: rotate(-10deg) scaleY(0.93); }
+    }
+    @keyframes paddleRight {
+      0% { transform: rotate(8deg) scaleY(0.95); }
+      50% { transform: rotate(-16deg) scaleY(1.05); }
+      100% { transform: rotate(10deg) scaleY(0.93); }
+    }
+    @keyframes steerLeft { 0% { transform: rotate(-5deg); } 100% { transform: rotate(12deg); } }
+    @keyframes steerRight { 0% { transform: rotate(5deg); } 100% { transform: rotate(-12deg); } }
+    @keyframes tailSway { 0% { transform: rotate(-10deg); } 100% { transform: rotate(10deg); } }
+
+    /* Shell Scutes Glowing Animation */
+    .scute-glow {
+      animation: scutePulse 3.5s ease-in-out infinite alternate;
+    }
+    .scute-d1 { animation-delay: 0.5s; }
+    .scute-d2 { animation-delay: 1.1s; }
+    .scute-d3 { animation-delay: 1.7s; }
+
+    @keyframes scutePulse {
+      0% { fill-opacity: 0.65; stroke-opacity: 0.8; }
+      100% { fill-opacity: 1; stroke-opacity: 1; filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.7)); }
+    }
+
+    /* Interactive Motion Pills */
+    .motion-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      margin-bottom: 20px;
+      background: rgba(15, 23, 42, 0.03);
+      padding: 5px 8px;
+      border-radius: 100px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      max-width: 92vw;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .motion-controls::-webkit-scrollbar { display: none; }
+
+    .ctrl-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 100px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .ctrl-pill:active {
+      transform: scale(0.95);
+    }
+
+    .ctrl-pill.active {
+      background: linear-gradient(135deg, var(--emerald-glow), var(--emerald-deep));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+    }
+
+    /* Typography Responsive Scaling */
+    .headline-wrap {
+      width: 100%;
+      max-width: 780px;
+      margin-bottom: 18px;
+    }
+
+    .thurtle-wordmark {
+      font-size: clamp(2.3rem, 11vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: -1.2px;
+      text-transform: uppercase;
+      line-height: 1;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .thurtle-tagline {
+      font-size: clamp(0.7rem, 2.5vw, 0.85rem);
+      font-weight: 800;
+      letter-spacing: clamp(2px, 0.8vw, 4px);
+      text-transform: uppercase;
+      color: var(--emerald-glow);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .thurtle-tagline .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold-accent);
+      flex-shrink: 0;
+    }
+
+    .under-dev-title {
+      font-size: clamp(1.25rem, 5vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .under-dev-tag {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .hero-desc {
+      font-size: clamp(0.92rem, 3.5vw, 1.05rem);
+      line-height: 1.65;
+      color: var(--text-muted);
+      max-width: 660px;
+      margin: 0 auto 22px;
+      padding: 0 4px;
+    }
+
+    /* Live Progress Bar Section */
+    .progress-section {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 20px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-xl);
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+
+    .progress-title {
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-pct {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--emerald-glow);
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar-fill {
+      width: 86%;
+      height: 100%;
+      background: linear-gradient(90deg, #059669, #10b981, #0284c7);
+      border-radius: 10px;
+      position: relative;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    }
+
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.5) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: shimmerBar 2.5s infinite;
+    }
+
+    @keyframes shimmerBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+
+    /* Milestone Checklist - Mobile Stack */
+    .milestones-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 580px) {
+      .milestones-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .milestone-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .milestone-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .milestone-icon.done {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      font-weight: 700;
+    }
+
+    .milestone-icon.active {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      animation: spinGear 4s linear infinite;
+    }
+
+    @keyframes spinGear {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Action Buttons - Mobile Friendly Touch Targets */
+    .action-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 20px;
+      flex-direction: column;
+    }
+
+    @media (min-width: 540px) {
+      .action-group { flex-direction: row; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 48px; /* Mobile accessibility minimum */
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1px solid #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* System Telemetry Bar (Mobile Scrollable) */
+    .telemetry-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px 18px;
+      border-radius: 100px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      max-width: 95vw;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .telemetry-bar::-webkit-scrollbar { display: none; }
+
+    .telemetry-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .telemetry-val {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .page-footer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      padding: 18px 16px;
+      text-align: center;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .page-footer strong {
+      color: var(--emerald-glow);
+      letter-spacing: 0.8px;
+    }
+
+    /* Modal for Mobile */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.3);
+      text-align: center;
+      position: relative;
+      transform: scale(0.96);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50%;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      touch-action: manipulation;
+    }
+
+    /* iOS 16px rule prevents auto-zoom on input focus */
+    .input-field {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px;
+      margin: 16px 0 14px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .input-field:focus {
+      background: #ffffff;
+      border-color: var(--emerald-glow);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+
+    /* Toast Notification for Mobile */
+    .toast-box {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom, 20px));
+      left: 50%;
+      transform: translate(-50%, 40px);
+      background: #ffffff;
+      border: 1px solid var(--emerald-bright);
+      color: var(--text-main);
+      padding: 12px 20px;
+      border-radius: 100px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.15);
+      z-index: 200;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 90vw;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Grid & Glow Elements -->
+  <div class="bg-grid"></div>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  
+  <!-- Interactive Fluid Particle Canvas -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Top Navigation (Mobile Optimized) -->
+  <nav class="top-nav">
+    <a href="#" class="brand-pill">
+      <div class="brand-mini-shell">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 6 L30 14 L30 26 L20 34 L10 26 L10 14 Z" stroke="#059669" stroke-width="2.5" fill="rgba(5,150,105,0.2)"/>
+          <circle cx="20" cy="20" r="4" fill="#f59e0b"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">THURTLE</span>
+        <span class="brand-tag">Build · Automate</span>
+      </div>
+    </a>
+
+    <div class="nav-actions">
+      <!-- Native Synthesized Audio Toggle -->
+      <button class="sound-btn" id="sound-toggle" onclick="toggleAudio()" title="Toggle Ambience Sound FX">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="sound-icon">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <div class="status-badge">
+        <div class="pulse-dot"></div>
+        <span class="text-full">UPGRADE IN PROGRESS</span>
+        <span class="text-short">DEV MODE</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Hero Content -->
+  <main class="hero-container">
+    
+    <!-- FULL-MOTION INTERACTIVE THURTLE STAGE -->
+    <div class="thurtle-stage" id="thurtle-stage" onclick="triggerBoost(event)" title="Tap turtle for Hydro-Boost Dive!">
+      <!-- Orbital Telemetry Rings -->
+      <div class="orbit-ring orbit-ring-1"></div>
+      <div class="orbit-ring orbit-ring-2"></div>
+      <div class="orbit-ring orbit-ring-3"></div>
+      <div class="radar-sweep"></div>
+
+      <!-- 3D Rotator & Buoyancy Wrapper -->
+      <div class="thurtle-rotator" id="thurtle-rotator">
+        <div class="thurtle-buoyancy" id="thurtle-buoyancy">
+          <svg class="turtle-svg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Dynamic Specular Shell Gradient -->
+              <radialGradient id="dynamicShellGrad" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#0f766e" id="grad-stop-0"/>
+                <stop offset="35%" stop-color="#065f46" id="grad-stop-1"/>
+                <stop offset="70%" stop-color="#044e39" id="grad-stop-2"/>
+                <stop offset="100%" stop-color="#022c20"/>
+              </radialGradient>
+
+              <!-- Scute Glowing Inner Gradient -->
+              <linearGradient id="scuteGradLive" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="50%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+
+              <!-- Cyber Reactor Core Gold Gradient -->
+              <linearGradient id="coreGoldLive" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+
+              <!-- Limb Natural Gradient -->
+              <linearGradient id="limbGradLive" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0d9488"/>
+                <stop offset="100%" stop-color="#042f2e"/>
+              </linearGradient>
+
+              <!-- Drop Ambient Glow Filter -->
+              <filter id="lightGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+              </filter>
+            </defs>
+
+            <!-- 1. TAIL -->
+            <path class="turtle-tail" d="M 194,305 C 197,325 200,345 200,348 C 200,345 203,325 206,305 Z" fill="url(#limbGradLive)" stroke="#059669" stroke-width="2.5"/>
+
+            <!-- 2. REAR FLIPPERS -->
+            <!-- Rear Left Flipper -->
+            <path class="turtle-flipper-bl" d="M 135,260 C 105,275 80,305 75,335 C 95,338 125,320 148,285 C 145,275 138,266 135,260 Z" fill="url(#limbGradLive)" stroke="#059669" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Rear Right Flipper -->
+            <path class="turtle-flipper-br" d="M 265,260 C 295,275 320,305 325,335 C 305,338 275,320 252,285 C 255,275 262,266 265,260 Z" fill="url(#limbGradLive)" stroke="#059669" stroke-width="3" stroke-linejoin="round"/>
+
+            <!-- 3. FRONT FLIPPERS (Main Sea Wings) -->
+            <!-- Front Left Wing -->
+            <g class="turtle-flipper-fl">
+              <path d="M 125,140 C 95,120 45,95 20,70 C 15,90 25,130 55,160 C 85,185 115,190 135,175 C 130,160 128,150 125,140 Z" fill="url(#limbGradLive)" stroke="#10b981" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M 40,95 C 65,125 95,150 120,160" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="65" cy="125" r="3" fill="#a7f3d0"/>
+            </g>
+
+            <!-- Front Right Wing -->
+            <g class="turtle-flipper-fr">
+              <path d="M 275,140 C 305,120 355,95 380,70 C 385,90 375,130 345,160 C 315,185 285,190 265,175 C 270,160 272,150 275,140 Z" fill="url(#limbGradLive)" stroke="#10b981" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M 360,95 C 335,125 305,150 280,160" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="335" cy="125" r="3" fill="#a7f3d0"/>
+            </g>
+
+            <!-- 4. HEAD & NECK (Tracks Touch & Mouse Angle) -->
+            <g class="turtle-head-wrap" id="turtle-head-group">
+              <!-- Neck -->
+              <path d="M 184,105 C 184,80 188,60 188,48 L 212,48 C 212,60 216,80 216,105 Z" fill="url(#limbGradLive)" stroke="#059669" stroke-width="2.5"/>
+              <!-- Head Shell -->
+              <path d="M 200,22 C 218,22 226,38 224,62 C 220,78 212,85 200,85 C 188,85 180,78 176,62 C 174,38 182,22 200,22 Z" fill="url(#limbGradLive)" stroke="#10b981" stroke-width="3"/>
+              <!-- Cyber Eye Visors -->
+              <ellipse id="eye-left" cx="188" cy="46" rx="4" ry="7" fill="#fbbf24" transform="rotate(-15 188 46)" filter="drop-shadow(0 0 6px #f59e0b)"/>
+              <ellipse id="eye-right" cx="212" cy="46" rx="4" ry="7" fill="#fbbf24" transform="rotate(15 212 46)" filter="drop-shadow(0 0 6px #f59e0b)"/>
+              <!-- Sensor Crest -->
+              <path d="M 200,28 L 200,42" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- 5. MAIN CARAPACE (THE TURTLE SHELL) -->
+            <!-- Shell Base Rim -->
+            <path id="shell-hull" d="M 200,85 C 275,85 305,130 305,200 C 305,270 275,315 200,315 C 125,315 95,270 95,200 C 95,130 125,85 200,85 Z" fill="url(#dynamicShellGrad)" stroke="#10b981" stroke-width="4.5" filter="url(#lightGlow)"/>
+
+            <!-- Central Hexagonal Heart Scute -->
+            <polygon class="scute-glow" points="200,165 232,183 232,221 200,240 168,221 168,183" fill="url(#scuteGradLive)" stroke="#a7f3d0" stroke-width="2.5"/>
+            <!-- Pulsing Energy Core -->
+            <circle cx="200" cy="202" r="7" fill="url(#coreGoldLive)" filter="drop-shadow(0 0 10px #f59e0b)"/>
+
+            <!-- Top Anterior Scute -->
+            <polygon class="scute-glow scute-d1" points="200,100 228,124 200,165 172,124" fill="url(#scuteGradLive)" stroke="#34d399" stroke-width="2"/>
+
+            <!-- Bottom Posterior Scute -->
+            <polygon class="scute-glow scute-d2" points="200,240 228,278 200,302 172,278" fill="url(#scuteGradLive)" stroke="#34d399" stroke-width="2"/>
+
+            <!-- Lateral Left Scute (Top) -->
+            <polygon class="scute-glow scute-d3" points="172,124 200,165 168,183 125,160 135,120" fill="url(#scuteGradLive)" stroke="#34d399" stroke-width="1.8"/>
+
+            <!-- Lateral Right Scute (Top) -->
+            <polygon class="scute-glow scute-d3" points="228,124 200,165 232,183 275,160 265,120" fill="url(#scuteGradLive)" stroke="#34d399" stroke-width="1.8"/>
+
+            <!-- Lateral Left Scute (Bottom) -->
+            <polygon class="scute-glow scute-d1" points="168,221 200,240 172,278 132,268 125,230" fill="url(#scuteGradLive)" stroke="#34d399" stroke-width="1.8"/>
+
+            <!-- Lateral Right Scute (Bottom) -->
+            <polygon class="scute-glow scute-d1" points="232,221 200,240 228,278 268,268 275,230" fill="url(#scuteGradLive)" stroke="#34d399" stroke-width="1.8"/>
+
+            <!-- Marginal Carapace Border Beacons -->
+            <circle cx="108" cy="160" r="3.5" fill="#34d399"/>
+            <circle cx="102" cy="200" r="3.5" fill="#34d399"/>
+            <circle cx="108" cy="240" r="3.5" fill="#34d399"/>
+            <circle cx="292" cy="160" r="3.5" fill="#34d399"/>
+            <circle cx="298" cy="200" r="3.5" fill="#34d399"/>
+            <circle cx="292" cy="240" r="3.5" fill="#34d399"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile-Friendly Motion Control Strip -->
+    <div class="motion-controls">
+      <div class="ctrl-pill active" id="btn-mode-swim" onclick="setSwimMode('normal')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 12h20M2 17h20M2 7h20"/></svg>
+        Cruise Mode
+      </div>
+      <div class="ctrl-pill" id="btn-mode-boost" onclick="setSwimMode('turbo')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Turbo Speed
+      </div>
+      <div class="ctrl-pill" onclick="triggerBoost(event)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        Hydro Dive
+      </div>
+    </div>
+
+    <!-- Title & Brand Text -->
+    <div class="headline-wrap">
+      <h1 class="thurtle-wordmark">THURTLE</h1>
+      <div class="thurtle-tagline">
+        <span>Build</span>
+        <span class="dot"></span>
+        <span>Automate</span>
+        <span class="dot"></span>
+        <span>Scale</span>
+      </div>
+
+      <h2 class="under-dev-title">
+        <span>UnitedIQ is Under Active Development</span>
+        <span class="under-dev-tag">v2.4 Upgrade</span>
+      </h2>
+      <p class="hero-desc">
+        We are engineering high-speed predictive AI stock forecasting, automated manufacturing replenishment, and instant WhatsApp dispatch orchestration. Our live systems will return online shortly.
+      </p>
+    </div>
+
+    <!-- Live Progress & Milestones Tracker Card -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          System Engineering Progress
+        </span>
+        <span class="progress-pct">86% COMPLETE</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill"></div>
+      </div>
+
+      <div class="milestones-grid">
+        <div class="milestone-item">
+          <span class="milestone-icon done">✓</span>
+          <span>Core Ledger & Stock Sync</span>
+        </div>
+        <div class="milestone-item">
+          <span class="milestone-icon done">✓</span>
+          <span>Multi-Unit Packaging Engine</span>
+        </div>
+        <div class="milestone-item">
+          <span class="milestone-icon active">⚙</span>
+          <span>AI Depletion & Burn Rate Forecaster</span>
+        </div>
+        <div class="milestone-item">
+          <span class="milestone-icon active">⚙</span>
+          <span>WhatsApp Cloud Automation Link</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons (Mobile Accessible) -->
+    <div class="action-group">
+      <button class="btn btn-primary" onclick="openNotifyModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        Notify Me When Live
+      </button>
+
+      <button class="btn btn-secondary" onclick="showToast('Admin mode active — staging environment operational.')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        System Status & Logs
+      </button>
+    </div>
+
+    <!-- Live Telemetry Status Ticker -->
+    <div class="telemetry-bar">
+      <div class="telemetry-item">
+        <span>GATEWAY:</span>
+        <span class="telemetry-val" style="color:#059669">ONLINE</span>
+      </div>
+      <div class="telemetry-item">
+        <span>PING:</span>
+        <span class="telemetry-val" id="tele-ping">12ms</span>
+      </div>
+      <div class="telemetry-item">
+        <span>REGION:</span>
+        <span class="telemetry-val">asia-south1</span>
+      </div>
+      <div class="telemetry-item">
+        <span>BUILD:</span>
+        <span class="telemetry-val">v2.4.0</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="page-footer">
+    Developed by <strong>THURTLE</strong> · Industrial Operation Platforms
+  </footer>
+
+  <!-- Modal for Notifications -->
+  <div class="modal-overlay" id="notify-modal" onclick="if(event.target===this)closeNotifyModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeNotifyModal()">✕</button>
+      <div style="width:46px;height:46px;border-radius:12px;background:#ecfdf5;color:#059669;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      </div>
+      <h3 style="font-size:1.25rem;font-weight:800;color:var(--text-main);margin-bottom:6px">Get Upgrade Alerts</h3>
+      <p style="color:var(--text-muted);font-size:0.86rem;line-height:1.5">Enter your phone or email. We'll ping you the instant UnitedIQ AI 2.0 goes live.</p>
+      
+      <form onsubmit="handleNotifySubmit(event)">
+        <input type="text" class="input-field" id="notify-contact" placeholder="Enter Phone or Email" required autocomplete="email" inputmode="email">
+        <button type="submit" class="btn btn-primary">Confirm Alerts</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification for Mobile -->
+  <div class="toast-box" id="toast-box">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+    <span id="toast-msg">Alert confirmed!</span>
+  </div>
+
+  <!-- Interactive JavaScript: Touch Kinetics, Web Audio, Device Tilt, Particle Shockwaves -->
+  <script>
+    /* ══════════════════════════════════════════════════════════════════
+       1. SYNTHESIZED WEB AUDIO ENGINE
+       ══════════════════════════════════════════════════════════════════ */
+    let audioCtx = null;
+    let soundEnabled = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleAudio() {
+      initAudio();
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('sound-icon');
+      if (soundEnabled) {
+        icon.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+        showToast('Sound Effects On');
+        playChime(520, 'sine', 0.15, 0.25);
+        if (navigator.vibrate) navigator.vibrate(25);
+      } else {
+        icon.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+        showToast('Sound Muted');
+      }
+    }
+
+    function playChime(freq=440, type='sine', duration=0.2, gainVol=0.1) {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(gainVol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    function playWaterDiveSound() {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(260, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.55);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.55);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.55);
+      } catch(e) {}
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       2. FULL TOUCH & MOUSE KINEMATICS (HEAD, SPECULAR GLOW, 3D TILT)
+       ══════════════════════════════════════════════════════════════════ */
+    const rotator = document.getElementById('thurtle-rotator');
+    const stage = document.getElementById('thurtle-stage');
+    const headGroup = document.getElementById('turtle-head-group');
+
+    let currentTiltX = 0, currentTiltY = 0;
+    let targetTiltX = 0, targetTiltY = 0;
+
+    function handlePointerMove(clientX, clientY) {
+      const rect = stage.getBoundingClientRect();
+      const stageCenterX = rect.left + rect.width / 2;
+      const stageCenterY = rect.top + rect.height / 2;
+      const dx = clientX - stageCenterX;
+      const dy = clientY - stageCenterY;
+
+      // 3D Parallax Targets
+      targetTiltX = (dy / (window.innerHeight / 2)) * -16;
+      targetTiltY = (dx / (window.innerWidth / 2)) * 16;
+
+      // Head Eye Tracking: Calculate angle towards touch/mouse
+      const angleRad = Math.atan2(dy, dx);
+      let angleDeg = (angleRad * 180 / Math.PI) - 90;
+      if (angleDeg > 180) angleDeg -= 360;
+      if (angleDeg < -180) angleDeg += 360;
+      const clampedAngle = Math.max(-35, Math.min(35, angleDeg));
+      if (headGroup) {
+        headGroup.style.transform = `rotate(${clampedAngle}deg)`;
+      }
+
+      // Specular Highlight shift on the Shell
+      const specularX = 50 + (dx / (rect.width / 2)) * 14;
+      const specularY = 45 + (dy / (rect.height / 2)) * 14;
+      const dynamicGrad = document.getElementById('dynamicShellGrad');
+      if (dynamicGrad) {
+        dynamicGrad.setAttribute('cx', `${specularX}%`);
+        dynamicGrad.setAttribute('cy', `${specularY}%`);
+      }
+
+      // Generate Hydro-wake bubbles while pointer is actively moving
+      if (Math.random() > 0.6) {
+        createBubble(clientX, clientY);
+      }
+    }
+
+    // Mouse Tracking
+    window.addEventListener('mousemove', (e) => {
+      handlePointerMove(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mouseleave', () => {
+      targetTiltX = 0;
+      targetTiltY = 0;
+      if (headGroup) headGroup.style.transform = 'rotate(0deg)';
+    });
+
+    // Touch Support for Mobile
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) {
+        handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) {
+        handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    // Smooth Lerp loop for fluid 3D tilt
+    function updatePhysics() {
+      currentTiltX += (targetTiltX - currentTiltX) * 0.1;
+      currentTiltY += (targetTiltY - currentTiltY) * 0.1;
+      rotator.style.transform = `rotateX(${currentTiltX.toFixed(2)}deg) rotateY(${currentTiltY.toFixed(2)}deg)`;
+      requestAnimationFrame(updatePhysics);
+    }
+    updatePhysics();
+
+    /* ══════════════════════════════════════════════════════════════════
+       3. INTERACTIVE BOOST & SHOCKWAVE SYSTEM
+       ══════════════════════════════════════════════════════════════════ */
+    function triggerBoost(e) {
+      if (e) e.stopPropagation();
+      initAudio();
+      playWaterDiveSound();
+
+      if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+
+      stage.classList.remove('boosting');
+      void stage.offsetWidth; // force reflow
+      stage.classList.add('boosting');
+      setTimeout(() => stage.classList.remove('boosting'), 1300);
+
+      const rect = stage.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          shockwaves.push(new Shockwave(cx, cy, 2 + i * 2, i === 0 ? '#10b981' : '#0284c7'));
+        }, i * 130);
+      }
+
+      const bubbleBurst = window.innerWidth < 600 ? 12 : 22;
+      for (let b = 0; b < bubbleBurst; b++) {
+        bubbles.push(new Bubble(
+          cx + (Math.random() - 0.5) * 60,
+          cy + (Math.random() - 0.5) * 60,
+          (Math.random() - 0.5) * 5,
+          (Math.random() - 0.5) * 5
+        ));
+      }
+    }
+
+    function setSwimMode(mode) {
+      initAudio();
+      const btnSwim = document.getElementById('btn-mode-swim');
+      const btnBoost = document.getElementById('btn-mode-boost');
+      if (mode === 'turbo') {
+        document.documentElement.style.setProperty('--swim-speed', '1.6s');
+        btnBoost.classList.add('active');
+        btnSwim.classList.remove('active');
+        showToast('Turbo Speed Activated');
+        playChime(680, 'sine', 0.2, 0.2);
+        if (navigator.vibrate) navigator.vibrate(20);
+      } else {
+        document.documentElement.style.setProperty('--swim-speed', '4.2s');
+        btnSwim.classList.add('active');
+        btnBoost.classList.remove('active');
+        showToast('Cruise Mode Active');
+        playChime(420, 'sine', 0.18, 0.15);
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       4. LIGHTWEIGHT FLUID CANVAS PARTICLES (MOBILE OPTIMIZED)
+       ══════════════════════════════════════════════════════════════════ */
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let ambientParticles = [];
+    let shockwaves = [];
+    let bubbles = [];
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Shockwave {
+      constructor(x, y, speed, color='#10b981') {
+        this.x = x;
+        this.y = y;
+        this.radius = 10;
+        this.maxRadius = Math.max(width, height) * (window.innerWidth < 600 ? 0.4 : 0.45);
+        this.speed = speed || 7;
+        this.alpha = 0.8;
+        this.color = color;
+      }
+      update() {
+        this.radius += this.speed;
+        this.alpha *= 0.94;
+      }
+      draw() {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = this.alpha;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    class Bubble {
+      constructor(x, y, vx, vy) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx || (Math.random() - 0.5) * 1.5;
+        this.vy = vy || -(Math.random() * 2 + 0.8);
+        this.size = Math.random() * 4 + 2;
+        this.alpha = Math.random() * 0.5 + 0.25;
+        this.color = Math.random() > 0.3 ? 'rgba(5, 150, 105, ' : 'rgba(2, 132, 199, ';
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= 0.016;
+        this.size *= 0.985;
+      }
+      draw() {
+        if (this.alpha <= 0) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color + this.alpha + ')';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function createBubble(x, y) {
+      if (bubbles.length < 30) {
+        bubbles.push(new Bubble(x, y));
+      }
+    }
+
+    class AmbientDot {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.25;
+        this.vy = -(Math.random() * 0.35 + 0.12);
+        this.size = Math.random() * 2 + 1;
+        this.alpha = Math.random() * 0.3 + 0.1;
+        this.color = Math.random() > 0.3 ? '#059669' : '#d97706';
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.y < 0 || this.x < 0 || this.x > width) {
+          this.reset();
+          this.y = height;
+        }
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Adaptive particle count for mobile battery & FPS efficiency
+    const dotCount = window.innerWidth < 600 ? 18 : 45;
+    for (let i = 0; i < dotCount; i++) {
+      ambientParticles.push(new AmbientDot());
+    }
+
+    function renderFX() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let dot of ambientParticles) {
+        dot.update();
+        dot.draw();
+      }
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.update();
+        sw.draw();
+        if (sw.alpha <= 0.02 || sw.radius >= sw.maxRadius) {
+          shockwaves.splice(i, 1);
+        }
+      }
+
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.update();
+        b.draw();
+        if (b.alpha <= 0.02 || b.size <= 0.5) {
+          bubbles.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(renderFX);
+    }
+    renderFX();
+
+    /* ══════════════════════════════════════════════════════════════════
+       5. MODAL & TOAST HANDLERS
+       ══════════════════════════════════════════════════════════════════ */
+    function openNotifyModal() {
+      initAudio();
+      playChime(480, 'sine', 0.15, 0.15);
+      if (navigator.vibrate) navigator.vibrate(15);
+      document.getElementById('notify-modal').classList.add('open');
+      setTimeout(() => document.getElementById('notify-contact').focus(), 200);
+    }
+    function closeNotifyModal() {
+      document.getElementById('notify-modal').classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function handleNotifySubmit(e) {
+      e.preventDefault();
+      initAudio();
+      playChime(640, 'sine', 0.25, 0.2);
+      if (navigator.vibrate) navigator.vibrate([20, 30, 20]);
+      const val = document.getElementById('notify-contact').value.trim();
+      if (!val) return;
+      closeNotifyModal();
+      showToast('Notification registered for ' + val + '!');
+      document.getElementById('notify-contact').value = '';
+    }
+
+    // Dynamic latency jitter
+    setInterval(() => {
+      const ping = Math.floor(Math.random() * 6) + 11;
+      const el = document.getElementById('tele-ping');
+      if (el) el.textContent = ping + 'ms';
+    }, 4000);
+  </script>
+</body>
+</html>

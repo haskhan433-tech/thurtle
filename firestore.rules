@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: check if user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Helper: admin custom claim OR verified owner account fallback
+    function isAdmin() {
+      return isAuth() && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == 'ekaduss@unitediq.app'
+      );
+    }
+
+    // Products/Articles — anyone auth can read & update stock; only admin can create/delete
+    match /products/{productId} {
+      allow read: if isAuth();
+      allow create, delete: if isAdmin();
+      allow update: if isAuth();
+    }
+
+    // Sales/Dispatches — any auth user can create & read, only admin can delete
+    match /sales/{saleId} {
+      allow read, create: if isAuth();
+      allow delete: if isAdmin();
+      allow update: if false; // dispatches should not be edited
+    }
+
+    // Stock Log — any auth user can create & read, only admin can delete
+    match /stockLog/{logId} {
+      allow read, create: if isAuth();
+      allow delete: if isAdmin();
+      allow update: if false; // logs are immutable
+    }
+
+    // Returns — any auth user can create & read, only admin can delete
+    match /returns/{returnId} {
+      allow read, create: if isAuth();
+      allow delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Users — only admin can read/write user management docs
+    match /users/{userId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Settings — any auth can read, only admin can write
+    match /settings/{settingId} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // Report History — any auth can create & read, only admin can delete
+    match /reportHistory/{reportId} {
+      allow read, create: if isAuth();
+      allow delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Archive Vault — admin-only recovery vault for soft-deleted / cleared history
+    match /archive_sales/{id} {
+      allow read, write, delete: if isAdmin();
+    }
+    match /archive_stockLog/{id} {
+      allow read, write, delete: if isAdmin();
+    }
+    match /archive_reportHistory/{id} {
+      allow read, write, delete: if isAdmin();
+    }
+  }
+}

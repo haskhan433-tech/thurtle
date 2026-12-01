@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Firebase Local Cache & Logs
+.firebase/
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+
+# Secrets & Credentials
+.env
+.env.*
+*serviceAccount*.json
+*-adminsdk-*.json
+
+# Database Backups & One-Off Migration Scripts
+backup-*.json
+backup-data.js
+migrate-units.js
+public_backup/
+public_backup_*/
+
+# Large Showcase, Preview & Legacy Artifacts (ignored by firebase.json)
+public/the_18_photos/
+public/the_18_*
+public/all_*.jpg
+public/buckles_showcase.html
+public/ai-preview.html
+public/index.app.html
+public/index.under-dev.html
+public/js/BuckleVisionV4.js
+public/js/buckle-vision-v2.js
+public/js/buckle-scanner-patch.js
+public/js/catalog-linter.js
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.cursor/
+
