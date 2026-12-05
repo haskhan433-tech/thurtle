@@ -102,6 +102,6 @@ npm run maintenance:off   # Restore /index.html and deploy
 
 ## Author
 
-**Hasnain Khan** — [LinkedIn](https://www.linkedin.com/in/hasnain-khan-487345307/)
+**Hasnain Khan** — [LinkedIn](https://www.linkedin.com/in/hasnain-khan-tech/)
 
 *Developed as a bespoke operational tool under the Thurtle ecosystem.*
