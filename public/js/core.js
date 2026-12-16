@@ -848,7 +848,10 @@ const Articles = {
         window.visionV31.invalidateItem(targetId);
       }
       if (typeof VisionEngine !== 'undefined' && VisionEngine._catalogCache) VisionEngine._catalogCache.clear();
-      try { localStorage.removeItem('buckle_v4.2_sig_cache'); } catch(_) {}
+      try {
+        localStorage.removeItem('buckle_v4.2_sig_cache');
+        localStorage.removeItem('buckle_v4.3_sig_cache');
+      } catch(_) {}
       closeModal();
     } catch(err) { toast(friendlyError(err),'error'); }
     finally { btn.classList.remove('loading'); btn.disabled = false; }

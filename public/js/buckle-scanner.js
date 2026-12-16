@@ -957,7 +957,9 @@
           });
         }
         toast(`✅ Saved: ${title} (${qty} pcs)`, 'success');
-                if (typeof BuckleVisionV2 !== 'undefined' && BuckleVisionV2.invalidate) {
+        if (window.visionV31 && window.visionV31.invalidateItem) {
+          window.visionV31.invalidateItem(ref.id);
+        } else if (typeof BuckleVisionV2 !== 'undefined' && BuckleVisionV2.invalidate) {
           BuckleVisionV2.invalidate(ref.id);
         } else if (VisionEngine._catalogCache) {
           VisionEngine._catalogCache.delete(ref.id);
@@ -1217,9 +1219,10 @@
           </div>
         </div>
       `;
+      this._v4ResultLocked = false;
       openModal(html);
       await this.startCamera();
-      this._buildCatalogIndex();
+      if (!window.visionV31) this._buildCatalogIndex();
       this.startAnalysisLoop();
     },
 
@@ -1449,11 +1452,14 @@
         frameHist = VisionEngine.computeHistogramFromCanvas(this.canvasEl);
       } catch (e) {}
 
+      if (this._v4ResultLocked) return;
       this.lastScanned = {
         ...analysis,
         pHash: framePHash,
         histogram: frameHist,
-        snapDataUrl: this.canvasEl.toDataURL('image/jpeg', 0.8)
+        snapDataUrl: this.canvasEl.toDataURL('image/jpeg', 0.8),
+        v4Feat: this.lastScanned?.v4Feat || null,
+        geminiResult: this.lastScanned?.geminiResult || null
       };
 
       const sS = document.getElementById('hud-shape'), sP = document.getElementById('hud-plating'), sR = document.getElementById('hud-roller');

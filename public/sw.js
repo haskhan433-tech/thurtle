@@ -1,22 +1,22 @@
-/* Real Madrid / Thrutle Inventory Service Worker v9.4 */
-const CACHE_NAME = 'thrutle-inv-v9.4';
+/* Real Madrid / Thrutle Inventory Service Worker v9.5 */
+const CACHE_NAME = 'thrutle-inv-v9.5';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.json',
   '/icon.png',
-  '/css/styles.css?v=9.4',
-  '/css/ai-radar.css?v=9.4',
-  '/css/buckle-system.css?v=9.4',
-  '/js/core.js?v=9.4',
-  '/js/modules.js?v=9.4',
-  '/js/dead-stock.js?v=9.4',
-  '/js/ai-engine.js?v=9.4',
-  '/js/buckle-vision-v3.1.js?v=9.4',
-  '/js/buckle-scanner.js?v=9.4',
-  '/js/buckle-scanner-patch-v3.1.js?v=9.4',
-  '/js/catalog-linter-v3.1.js?v=9.4',
-  '/js/v3.1-bridge.js?v=9.4'
+  '/css/styles.css?v=9.5',
+  '/css/ai-radar.css?v=9.5',
+  '/css/buckle-system.css?v=9.5',
+  '/js/core.js?v=9.5',
+  '/js/modules.js?v=9.5',
+  '/js/dead-stock.js?v=9.5',
+  '/js/ai-engine.js?v=9.5',
+  '/js/buckle-vision-v3.1.js?v=9.5',
+  '/js/buckle-scanner.js?v=9.5',
+  '/js/buckle-scanner-patch-v3.1.js?v=9.5',
+  '/js/catalog-linter-v3.1.js?v=9.5',
+  '/js/v3.1-bridge.js?v=9.5'
 ];
 
 self.addEventListener('install', (event) => {

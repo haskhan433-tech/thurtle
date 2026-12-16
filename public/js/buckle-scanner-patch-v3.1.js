@@ -18,18 +18,24 @@ class BuckleScannerV3 {
 
   static _geminiDisabled = false;
 
-  // ========== STAGE 0: BURST CAPTURE & SHARPNESS SELECTION ==========
+  // ========== STAGE 0: BURST CAPTURE & CENTER-BOX SHARPNESS SELECTION ==========
   async captureSharpest(video) {
     if (!video || video.videoWidth === 0) {
       throw new Error('Video stream not ready');
     }
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const boxSide = Math.max(64, Math.round(Math.min(vw, vh) * 0.80));
+    const sx = Math.floor((vw - boxSide) / 2);
+    const sy = Math.floor((vh - boxSide) / 2);
+    const outSide = Math.min(boxSide, this.vision?.CFG?.segMaxSide || 340);
+
     const frames = [];
     for (let i = 0; i < this.options.burstFrames; i++) {
       const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      canvas.width = outSide;
+      canvas.height = outSide;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(video, sx, sy, boxSide, boxSide, 0, 0, outSide, outSide);
       const sharpness = this.laplacianVariance(canvas);
       frames.push({ canvas, sharpness });
       if (i < this.options.burstFrames - 1) {
@@ -82,12 +88,15 @@ class BuckleScannerV3 {
       };
       const sharpest = await this.captureSharpest(video);
       const seg = this.vision.segmentBuckle(sharpest);
-      if (!seg.mask || seg.mask.area < 100) {
+      if (!seg.mask || seg.mask.area < 40) {
         throw new Error('No buckle detected - check lighting/framing');
       }
-      const theta = this.vision.normalizeTilt(seg);
-      const c64 = this.vision.cropTo(sharpest, seg, theta, 64);
-      const feat = this.vision.extractFeatures(c64, seg);
+      const normRes = this.vision.normalizeTilt(seg);
+      if (normRes && typeof normRes === 'object') Object.assign(seg, normRes);
+      else seg.theta = normRes || 0;
+      const canSize = this.vision.CFG?.canonic || 128;
+      const canon = this.vision.cropTo(sharpest, seg, seg.theta, canSize);
+      const feat = this.vision.extractFeatures(canon, seg);
       const snapDataUrl = this._makeSnapUrl(sharpest);
 
       const stage1Traits = {
@@ -103,7 +112,7 @@ class BuckleScannerV3 {
       let gemini = null;
       if (useGemini && !BuckleScannerV3._geminiDisabled) {
         try {
-          const c448 = this.vision.cropTo(sharpest, seg, theta, 448);
+          const c448 = this.vision.cropTo(sharpest, seg, seg.theta || 0, 448);
           gemini = await this.analyzeWithGemini(c448);
           if (gemini.plating === 'nickel' && feat.metal[0] < 18) {
             gemini.confidenceScore = Math.floor(gemini.confidenceScore * 0.4);
@@ -142,14 +151,18 @@ class BuckleScannerV3 {
     } else {
       img = imgOrFile;
     }
-    const canvas = this.vision.imageToCanvas(img, 480);
+    const segMax = this.vision.CFG?.segMaxSide || 340;
+    const canvas = this.vision.imageToCanvas(img, segMax);
     const snapDataUrl = this._makeSnapUrl(canvas);
     const seg = this.vision.segmentBuckle(canvas);
     if (!seg.mask || seg.mask.area < 40) throw new Error('No buckle detected in image');
 
-    const theta = this.vision.normalizeTilt(seg);
-    const c64 = this.vision.cropTo(canvas, seg, theta, 64);
-    const feat = this.vision.extractFeatures(c64, seg);
+    const normRes = this.vision.normalizeTilt(seg);
+    if (normRes && typeof normRes === 'object') Object.assign(seg, normRes);
+    else seg.theta = normRes || 0;
+    const canSize = this.vision.CFG?.canonic || 128;
+    const canon = this.vision.cropTo(canvas, seg, seg.theta, canSize);
+    const feat = this.vision.extractFeatures(canon, seg);
 
     const stage1Traits = {
       shape: 'rectangle', shape_alt: 'roller', plating: 'nickel', plating_alt: 'black',
@@ -164,7 +177,7 @@ class BuckleScannerV3 {
     let gemini = stage1Traits;
     if (useGemini && !BuckleScannerV3._geminiDisabled) {
       try {
-        const c448 = this.vision.cropTo(canvas, seg, theta, 448);
+        const c448 = this.vision.cropTo(canvas, seg, seg.theta || 0, 448);
         gemini = await this.analyzeWithGemini(c448);
       } catch (e) {
         console.warn('[V4.1] Gemini skipped/fallback for uploaded photo:', e.message);
@@ -292,7 +305,7 @@ Schema: {
     const list = document.getElementById('buckle-shortlist');
     const top3 = result.ranked.slice(0, 3);
     if (hud && top3.length) {
-      hud.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><b>BuckleVision V4.1</b><span>Top: ${top3[0].final}%</span></div>`;
+      hud.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><b>BuckleVision V4.3</b><span>Top: ${top3[0].final}%</span></div>`;
     }
     if (list) {
       list.innerHTML = top3.map(r => `

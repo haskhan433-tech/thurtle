@@ -52,9 +52,20 @@ async function initV31() {
       }
     };
 
+    const origResume = BuckleScanner.resumeLiveScan;
+    if (typeof origResume === 'function' && !BuckleScanner._v4ResumePatched) {
+      BuckleScanner._v4ResumePatched = true;
+      BuckleScanner.resumeLiveScan = function (...args) {
+        this._v4ResultLocked = false;
+        return origResume.apply(this, args);
+      };
+    }
+
     const syncScannedResult = function (scannerInst, result) {
       if (!result || !result.ranked) return;
       const topCat = result.ranked[0]?.cat;
+      scannerInst._v4ResultLocked = true;
+      if (typeof scannerInst.stopAnalysisLoop === 'function') scannerInst.stopAnalysisLoop();
       scannerInst.lastScanned = {
         shape: (result.gemini && !result.gemini._fallback ? result.gemini.shape : topCat?.shape) || 'rectangle',
         plating: (result.gemini && !result.gemini._fallback ? result.gemini.plating : topCat?.plating) || 'nickel',
@@ -68,12 +79,13 @@ async function initV31() {
 
     BuckleScanner.triggerManualMatch = async function () {
       const toastFn = typeof toast === 'function' ? toast : console.log;
+      this._v4ResultLocked = false;
       if (typeof this.resumeLiveScan === 'function') this.resumeLiveScan();
       const vid = document.getElementById('bsc-video') || this.videoEl;
       if (vid && vid.videoWidth > 0 && window.scannerV31) {
         try {
           if (window.visionV31.catalog.length === 0) await window.visionV31.loadCatalog();
-          toastFn('Matching frame with BuckleVision V4.1...', 'info');
+          toastFn('Matching frame with BuckleVision V4.3...', 'info');
           const result = await window.scannerV31.scan(vid, null, this.filterMm, false);
           if (result) {
             syncScannedResult(this, result);
@@ -88,7 +100,12 @@ async function initV31() {
             return;
           }
         } catch (err) {
-          console.warn('[V4.1] Live scan fallback:', err);
+          console.warn('[V4.3] Live scan failed:', err);
+          toastFn(err?.message || 'No buckle detected — center buckle in box', 'warning');
+          if (typeof this.renderEmptyRecovery === 'function') {
+            this.renderEmptyRecovery(err?.message || 'Center buckle in frame');
+          }
+          return;
         }
       }
       if (typeof this.analyzeLiveFrame === 'function') {
@@ -98,12 +115,14 @@ async function initV31() {
 
     BuckleScanner.triggerGeminiScan = async function () {
       const toastFn = typeof toast === 'function' ? toast : console.log;
+      this._v4ResultLocked = false;
+      if (typeof this.resumeLiveScan === 'function') this.resumeLiveScan();
       const vid = document.getElementById('bsc-video') || this.videoEl;
       if (vid && vid.videoWidth > 0 && window.scannerV31) {
         try {
           if (window.visionV31.catalog.length === 0) await window.visionV31.loadCatalog();
           const useGemini = !BuckleScannerV3._geminiDisabled;
-          toastFn(useGemini ? '🧠 Analyzing with Gemini AI + V4.1...' : '⚡ Matching with V4.1 Shape & Metal CV...', 'info');
+          toastFn(useGemini ? '🧠 Analyzing with Gemini AI + V4.3...' : '⚡ Matching with V4.3 Shape & Metal CV...', 'info');
           const result = await window.scannerV31.scan(vid, null, this.filterMm, useGemini);
           if (result) {
             syncScannedResult(this, result);
@@ -114,7 +133,7 @@ async function initV31() {
               if (result.gemini && !result.gemini._fallback) {
                 toastFn(`AI identified: ${result.gemini.shape || ''} ~${result.gemini.estimated_mm || ''}mm`, 'success');
               } else {
-                toastFn(`Matched top ${mapped.length} buckles via V4.1 CV`, 'success');
+                toastFn(`Matched top ${mapped.length} buckles via V4.3 CV`, 'success');
               }
             } else {
               this.renderEmptyRecovery('No Matches in ' + (this.filterMm ? this.filterMm + 'mm' : 'Catalog'));
@@ -122,7 +141,12 @@ async function initV31() {
             return;
           }
         } catch (err) {
-          console.warn('[V4.1] AI scan fallback:', err);
+          console.warn('[V4.3] AI scan failed:', err);
+          toastFn(err?.message || 'No buckle detected — center buckle in box', 'warning');
+          if (typeof this.renderEmptyRecovery === 'function') {
+            this.renderEmptyRecovery(err?.message || 'Center buckle in frame');
+          }
+          return;
         }
       }
       if (typeof this.analyzeLiveFrame === 'function') {
@@ -134,12 +158,13 @@ async function initV31() {
       const file = e.target?.files?.[0];
       if (!file) return;
       if (e.target) e.target.value = '';
+      this._v4ResultLocked = true;
       if (typeof this.stopAnalysisLoop === 'function') this.stopAnalysisLoop();
       const toastFn = typeof toast === 'function' ? toast : console.log;
       if (window.scannerV31) {
         try {
           if (window.visionV31.catalog.length === 0) await window.visionV31.loadCatalog();
-          toastFn('Analyzing uploaded photo with V4.1...', 'info');
+          toastFn('Analyzing uploaded photo with V4.3...', 'info');
           const result = await window.scannerV31.scanImage(file, this.filterMm, !BuckleScannerV3._geminiDisabled);
           if (result) {
             syncScannedResult(this, result);
@@ -154,15 +179,15 @@ async function initV31() {
             return;
           }
         } catch (err) {
-          console.warn('[V4.1] Upload scan fallback:', err);
+          console.warn('[V4.3] Upload scan failed:', err);
+          toastFn(err?.message || 'Could not detect buckle in photo — try better lighting/framing', 'warning');
+          if (typeof this.renderEmptyRecovery === 'function') {
+            this.renderEmptyRecovery(err?.message || 'Could not detect buckle in photo');
+          }
+          return;
         }
       }
-      // Fallback to native pHash/hist image scan
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      img.onload = () => { URL.revokeObjectURL(url); BuckleScanner.scanImage(img); };
-      img.onerror = () => { URL.revokeObjectURL(url); toastFn('Failed to load image', 'error'); };
-      img.src = url;
+      toastFn('Scanner engine still loading — please try again in a moment', 'warning');
     };
   }
 
