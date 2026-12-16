@@ -256,7 +256,7 @@ Schema: {
         body: JSON.stringify(payload),
         signal: ctrl.signal
       });
-      if (res.status === 401 || res.status === 403) {
+      if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
         BuckleScannerV3._geminiDisabled = true;
         throw new Error(`Gemini API ${res.status} (disabled for session)`);
       }

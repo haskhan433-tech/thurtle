@@ -19,8 +19,7 @@ async function initV31() {
   if (typeof BuckleScannerV3 !== 'undefined' && window.visionV31) {
     const cfgKey = (typeof firebaseConfig !== 'undefined' && firebaseConfig.apiKey) ? firebaseConfig.apiKey : '';
     const gemKey = window.GEMINI_API_KEY || cfgKey;
-    // Skip Gemini API calls upfront if key equals standard Firebase Web API key known to lack Generative Language scope
-    if (!window.GEMINI_API_KEY || window.GEMINI_API_KEY === cfgKey) {
+    if (!gemKey) {
       BuckleScannerV3._geminiDisabled = true;
     }
     window.scannerV31 = new BuckleScannerV3(
@@ -109,14 +108,28 @@ async function initV31() {
         if (window.visionV31.catalog.length === 0) await window.visionV31.loadCatalog();
         const useGemini = Boolean(allowGemini && !BuckleScannerV3._geminiDisabled);
         toastFn(useGemini ? '🧠 Analyzing with Gemini AI + V4.3...' : 'Matching frame with BuckleVision V4.3...', 'info');
-        const result = await window.scannerV31.scan(vid, null, scannerInst.filterMm, useGemini);
+        const onProgress = (stage, stageRes) => {
+          if (stage === 'stage1' && stageRes) {
+            syncScannedResult(scannerInst, stageRes, false);
+            if (stageRes.ranked?.length > 0) {
+              scannerInst.displayShortlist(stageRes.ranked.slice(0, 6).map(r => ({ item: r.cat, score: r.final || 0 })));
+              if (!useGemini) scannerInst.scrollToRecommendations();
+            }
+          }
+        };
+        const result = await window.scannerV31.scan(vid, onProgress, scannerInst.filterMm, useGemini);
         if (!result) return;
-        syncScannedResult(scannerInst, result, false);
-        renderRankedToScanner(scannerInst, result, (n) => (
-          result.gemini && !result.gemini._fallback
-            ? `AI identified: ${result.gemini.shape || ''} ~${result.gemini.estimated_mm || ''}mm`
-            : `Matched top ${n} buckle${n > 1 ? 's' : ''} via V4.3 CV`
-        ));
+        if (result.stage === 2 || !useGemini || !result.ranked?.length) {
+          syncScannedResult(scannerInst, result, false);
+          renderRankedToScanner(scannerInst, result, (n) => (
+            result.gemini && !result.gemini._fallback
+              ? `AI identified: ${result.gemini.shape || ''} ~${result.gemini.estimated_mm || ''}mm`
+              : `Matched top ${n} buckle${n > 1 ? 's' : ''} via V4.3 CV`
+          ));
+        } else {
+          syncScannedResult(scannerInst, result, false);
+          toastFn(`Matched top ${Math.min(6, result.ranked.length)} buckle${result.ranked.length > 1 ? 's' : ''} via V4.3 CV`, 'success');
+        }
       } catch (err) {
         console.warn('[V4.3] Live scan failed:', err);
         toastFn(err?.message || 'No buckle detected — center buckle in box', 'warning');
