@@ -1444,12 +1444,14 @@ class BuckleVisionV4 extends BuckleVisionV3 {
 
       let score01 = D;
       if (useGeminiTraits) {
-        const L = (traitDist.plating[cat.plating] || 0.08) * (traitDist.shape[cat.shape] || 0.08) * 6;
-        const D2 = D + (0.15 + 0.1 * conf) * L;
-        const gP = 1 - 0.35 * conf * (1 - (traitDist.plating[cat.plating] || 0.08));
-        const gS = 1 - 0.30 * conf * (1 - (traitDist.shape[cat.shape] || 0.08));
-        const gZ = gemini.estimated_mm ? (0.80 + 0.20 * Math.exp(-0.5 * ((cat.mm - gemini.estimated_mm) / 6) ** 2)) : 1;
-        score01 = D2 * gP * gS * gZ;
+        const pProb = traitDist.plating[cat.plating] || 0.08;
+        const sProb = traitDist.shape[cat.shape] || 0.08;
+        const traitAlign = Math.sqrt(pProb * sProb);
+        const D2 = D * (1 - 0.16 * conf) + (0.16 * conf) * traitAlign;
+        const gP = 1 - 0.30 * conf * (1 - pProb);
+        const gS = 1 - 0.25 * conf * (1 - sProb);
+        const gZ = gemini.estimated_mm ? (0.82 + 0.18 * Math.exp(-0.5 * ((cat.mm - gemini.estimated_mm) / 5) ** 2)) : 1;
+        score01 = Math.min(1, D2 * gP * gS * gZ);
       }
 
       const final = Math.min(99, Math.max(8, Math.round(100 * score01)));

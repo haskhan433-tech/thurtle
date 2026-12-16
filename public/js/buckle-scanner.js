@@ -1220,6 +1220,7 @@
         </div>
       `;
       this._v4ResultLocked = false;
+      this._v4UploadMode = false;
       openModal(html);
       await this.startCamera();
       if (!window.visionV31) this._buildCatalogIndex();

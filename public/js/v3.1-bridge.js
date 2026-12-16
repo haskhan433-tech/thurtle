@@ -56,15 +56,17 @@ async function initV31() {
     if (typeof origResume === 'function' && !BuckleScanner._v4ResumePatched) {
       BuckleScanner._v4ResumePatched = true;
       BuckleScanner.resumeLiveScan = function (...args) {
+        if (this._v4UploadMode) return;
         this._v4ResultLocked = false;
         return origResume.apply(this, args);
       };
     }
 
-    const syncScannedResult = function (scannerInst, result) {
+    const syncScannedResult = function (scannerInst, result, isUpload = false) {
       if (!result || !result.ranked) return;
       const topCat = result.ranked[0]?.cat;
       scannerInst._v4ResultLocked = true;
+      scannerInst._v4UploadMode = Boolean(isUpload);
       if (typeof scannerInst.stopAnalysisLoop === 'function') scannerInst.stopAnalysisLoop();
       scannerInst.lastScanned = {
         shape: (result.gemini && !result.gemini._fallback ? result.gemini.shape : topCat?.shape) || 'rectangle',
@@ -77,87 +79,66 @@ async function initV31() {
       };
     };
 
-    BuckleScanner.triggerManualMatch = async function () {
+    const renderRankedToScanner = function (scannerInst, result, successMsg) {
       const toastFn = typeof toast === 'function' ? toast : console.log;
-      this._v4ResultLocked = false;
-      if (typeof this.resumeLiveScan === 'function') this.resumeLiveScan();
-      const vid = document.getElementById('bsc-video') || this.videoEl;
-      if (vid && vid.videoWidth > 0 && window.scannerV31) {
-        try {
-          if (window.visionV31.catalog.length === 0) await window.visionV31.loadCatalog();
-          toastFn('Matching frame with BuckleVision V4.3...', 'info');
-          const result = await window.scannerV31.scan(vid, null, this.filterMm, false);
-          if (result) {
-            syncScannedResult(this, result);
-            if (result.ranked.length > 0) {
-              const mapped = result.ranked.slice(0, 6).map(r => ({ item: r.cat, score: r.final || 0 }));
-              this.displayShortlist(mapped);
-              this.scrollToRecommendations();
-              toastFn(`Matched ${mapped.length} buckle${mapped.length > 1 ? 's' : ''}`, 'success');
-            } else {
-              this.renderEmptyRecovery('No Matches in ' + (this.filterMm ? this.filterMm + 'mm' : 'Catalog'));
-            }
-            return;
-          }
-        } catch (err) {
-          console.warn('[V4.3] Live scan failed:', err);
-          toastFn(err?.message || 'No buckle detected — center buckle in box', 'warning');
-          if (typeof this.renderEmptyRecovery === 'function') {
-            this.renderEmptyRecovery(err?.message || 'Center buckle in frame');
-          }
-          return;
-        }
-      }
-      if (typeof this.analyzeLiveFrame === 'function') {
-        this.analyzeLiveFrame(true);
+      if (result.ranked.length > 0) {
+        const mapped = result.ranked.slice(0, 6).map(r => ({ item: r.cat, score: r.final || 0 }));
+        scannerInst.displayShortlist(mapped);
+        scannerInst.scrollToRecommendations();
+        toastFn(successMsg(mapped.length), 'success');
+      } else {
+        scannerInst.renderEmptyRecovery('No Matches in ' + (scannerInst.filterMm ? scannerInst.filterMm + 'mm' : 'Catalog'));
       }
     };
 
-    BuckleScanner.triggerGeminiScan = async function () {
+    const executeVideoScan = async function (scannerInst, allowGemini) {
       const toastFn = typeof toast === 'function' ? toast : console.log;
-      this._v4ResultLocked = false;
-      if (typeof this.resumeLiveScan === 'function') this.resumeLiveScan();
-      const vid = document.getElementById('bsc-video') || this.videoEl;
-      if (vid && vid.videoWidth > 0 && window.scannerV31) {
-        try {
-          if (window.visionV31.catalog.length === 0) await window.visionV31.loadCatalog();
-          const useGemini = !BuckleScannerV3._geminiDisabled;
-          toastFn(useGemini ? '🧠 Analyzing with Gemini AI + V4.3...' : '⚡ Matching with V4.3 Shape & Metal CV...', 'info');
-          const result = await window.scannerV31.scan(vid, null, this.filterMm, useGemini);
-          if (result) {
-            syncScannedResult(this, result);
-            if (result.ranked.length > 0) {
-              const mapped = result.ranked.slice(0, 6).map(r => ({ item: r.cat, score: r.final || 0 }));
-              this.displayShortlist(mapped);
-              this.scrollToRecommendations();
-              if (result.gemini && !result.gemini._fallback) {
-                toastFn(`AI identified: ${result.gemini.shape || ''} ~${result.gemini.estimated_mm || ''}mm`, 'success');
-              } else {
-                toastFn(`Matched top ${mapped.length} buckles via V4.3 CV`, 'success');
-              }
-            } else {
-              this.renderEmptyRecovery('No Matches in ' + (this.filterMm ? this.filterMm + 'mm' : 'Catalog'));
-            }
-            return;
-          }
-        } catch (err) {
-          console.warn('[V4.3] AI scan failed:', err);
-          toastFn(err?.message || 'No buckle detected — center buckle in box', 'warning');
-          if (typeof this.renderEmptyRecovery === 'function') {
-            this.renderEmptyRecovery(err?.message || 'Center buckle in frame');
-          }
-          return;
+      scannerInst._v4UploadMode = false;
+      scannerInst._v4ResultLocked = false;
+      if (typeof scannerInst.resumeLiveScan === 'function') scannerInst.resumeLiveScan();
+      const vid = document.getElementById('bsc-video') || scannerInst.videoEl;
+      if (!vid || vid.videoWidth <= 0) {
+        toastFn('Camera not active — allow camera access or tap Photo Library to upload a buckle photo', 'warning');
+        return;
+      }
+      if (!window.scannerV31) {
+        if (typeof scannerInst.analyzeLiveFrame === 'function') scannerInst.analyzeLiveFrame(true);
+        return;
+      }
+      try {
+        if (window.visionV31.catalog.length === 0) await window.visionV31.loadCatalog();
+        const useGemini = Boolean(allowGemini && !BuckleScannerV3._geminiDisabled);
+        toastFn(useGemini ? '🧠 Analyzing with Gemini AI + V4.3...' : 'Matching frame with BuckleVision V4.3...', 'info');
+        const result = await window.scannerV31.scan(vid, null, scannerInst.filterMm, useGemini);
+        if (!result) return;
+        syncScannedResult(scannerInst, result, false);
+        renderRankedToScanner(scannerInst, result, (n) => (
+          result.gemini && !result.gemini._fallback
+            ? `AI identified: ${result.gemini.shape || ''} ~${result.gemini.estimated_mm || ''}mm`
+            : `Matched top ${n} buckle${n > 1 ? 's' : ''} via V4.3 CV`
+        ));
+      } catch (err) {
+        console.warn('[V4.3] Live scan failed:', err);
+        toastFn(err?.message || 'No buckle detected — center buckle in box', 'warning');
+        if (typeof scannerInst.renderEmptyRecovery === 'function') {
+          scannerInst.renderEmptyRecovery(err?.message || 'Center buckle in frame');
         }
       }
-      if (typeof this.analyzeLiveFrame === 'function') {
-        this.analyzeLiveFrame(true);
-      }
+    };
+
+    BuckleScanner.triggerManualMatch = function () {
+      return executeVideoScan(this, false);
+    };
+
+    BuckleScanner.triggerGeminiScan = function () {
+      return executeVideoScan(this, true);
     };
 
     BuckleScanner.onUploadPhoto = async function (e) {
       const file = e.target?.files?.[0];
       if (!file) return;
       if (e.target) e.target.value = '';
+      this._v4UploadMode = true;
       this._v4ResultLocked = true;
       if (typeof this.stopAnalysisLoop === 'function') this.stopAnalysisLoop();
       const toastFn = typeof toast === 'function' ? toast : console.log;
@@ -167,15 +148,8 @@ async function initV31() {
           toastFn('Analyzing uploaded photo with V4.3...', 'info');
           const result = await window.scannerV31.scanImage(file, this.filterMm, !BuckleScannerV3._geminiDisabled);
           if (result) {
-            syncScannedResult(this, result);
-            if (result.ranked.length > 0) {
-              const mapped = result.ranked.slice(0, 6).map(r => ({ item: r.cat, score: r.final || 0 }));
-              this.displayShortlist(mapped);
-              this.scrollToRecommendations();
-              toastFn(`Found ${mapped.length} match${mapped.length > 1 ? 'es' : ''} for photo`, 'success');
-            } else {
-              this.renderEmptyRecovery('No Matches in ' + (this.filterMm ? this.filterMm + 'mm' : 'Catalog'));
-            }
+            syncScannedResult(this, result, true);
+            renderRankedToScanner(this, result, (n) => `Found ${n} match${n > 1 ? 'es' : ''} for photo`);
             return;
           }
         } catch (err) {
